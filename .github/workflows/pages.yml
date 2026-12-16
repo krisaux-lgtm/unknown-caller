@@ -73,11 +73,23 @@ jobs:
             git commit -m "Publish UNKNOWN CALLER from $GITHUB_SHA"
             git push origin HEAD:gh-pages
           fi
-      # GITHUB_TOKEN pushes alone do not trigger the branch publisher.
-      - name: Request a Pages build for gh-pages
+      - name: Request a Pages build only if the branch push did not start one
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+        run: |
+          revision=$(git -C site rev-parse HEAD)
+          endpoint="repos/$GITHUB_REPOSITORY/pages/builds"
+          # Some Pages configurations enqueue a build even for bot pushes.
+          # Let that build finish instead of superseding it with a duplicate.
+          for delay in 2 4 8; do
+            sleep "$delay"
+            latest=$(gh api "$endpoint/latest" --jq 'select(.status != "errored") | .commit')
+            if [[ "$latest" == "$revision" ]]; then
+              echo "Pages build already queued or complete for $revision"
+              exit 0
+            fi
+          done
+          gh api --method POST "$endpoint"
 
   verify:
     needs: [build, deploy]
