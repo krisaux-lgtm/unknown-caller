@@ -1,6 +1,6 @@
 import { useEffect, useReducer, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { transition } from './state/game'
+import { initial, transition } from './state/game'
 import { load, save } from './state/save'
 import { Shell } from './os/Shell'
 
@@ -12,7 +12,16 @@ function Game() {
     document.documentElement.lang = state.locale
     if (persistent && !save(state)) setPersistent(false)
   }, [state, persistent])
-  return <Shell state={state} dispatch={dispatch} persistent={persistent}/>
+  return (
+    <Shell
+      state={state}
+      dispatch={(event) => {
+        if (event.type === 'reset') setPersistent(save(initial))
+        dispatch(event)
+      }}
+      persistent={persistent}
+    />
+  )
 }
 
-createRoot(document.getElementById('root')!).render(<Game/>)
+createRoot(document.getElementById('root')!).render(<Game />)
