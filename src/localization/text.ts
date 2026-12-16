@@ -21,7 +21,8 @@ export const text: Record<Locale, Labels> = {
 }
 
 export type Pair = readonly [string, string]
-export const translator = (locale: Locale) => (en: string, de: string) => (locale === 'de' ? de : en)
+export const translator = (locale: Locale) => (en: string, de: string) =>
+  locale === 'de' ? de : en
 export type Translate = ReturnType<typeof translator>
 export const names = {
   messenger: ['Messenger', 'Messenger'],
@@ -37,3 +38,5 @@ export type App = keyof typeof names
 export const apps = Object.keys(names) as App[]
 export const formatTime = (minutes: number) =>
   [Math.floor(minutes / 60), minutes % 60].map((n) => String(n).padStart(2, '0')).join(':')
+export const storyDate = (locale: Locale, day: number) =>
+  day === 0 ? text[locale].date : translator(locale)('Saturday, October 18', 'Samstag, 18. Oktober')

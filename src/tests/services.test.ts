@@ -21,7 +21,9 @@ describe('virtual disk', () => {
     const trash = transition(initial, event)
     expect(transition(trash, event)).toEqual(trash)
     expect(run('cat Weekend.txt', trash).output).toContain('not found')
-    expect(run('ls', transition(trash, { type: 'restore', id: event.id })).output).toContain(event.id)
+    expect(run('ls', transition(trash, { type: 'restore', id: event.id })).output).toContain(
+      event.id,
+    )
     const erased = transition(trash, { type: 'empty' })
     expect(erased.trash).toEqual([])
     expect(run('ls', transition(erased, { type: 'restore', id: event.id })).output).not.toContain(
@@ -51,14 +53,17 @@ describe('virtual disk', () => {
 describe('saves and notices', () => {
   const read = (data: unknown) =>
     load(() => ({ getItem: () => JSON.stringify(data), setItem: () => {} }))
-  it.each(['boot', 'desktop'])('migrates schema 1 %s while retaining original wallpaper', (screen) => {
-    expect(read({ screen, locale: 'de', version: 1 })).toEqual({
-      state: { ...initial, locale: 'de', screen, wallpaper: 'lookout' },
-      writable: true,
-    })
-  })
+  it.each(['boot', 'desktop'])(
+    'migrates schema 1 %s while retaining original wallpaper',
+    (screen) => {
+      expect(read({ screen, locale: 'de', version: 1 })).toEqual({
+        state: { ...initial, locale: 'de', screen, wallpaper: 'lookout' },
+        writable: true,
+      })
+    },
+  )
   it.each([
-    { version: 3 },
+    { version: 4 },
     { volume: -1 },
     { unread: ['bad'] },
     { motion: 'true' },

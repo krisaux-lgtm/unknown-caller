@@ -74,8 +74,8 @@ export function Settings({ state, dispatch, t }: AppProps) {
           {...{ t }}
           label={t('Reset save', 'Spielstand löschen')}
           detail={t(
-            'All local preferences, read states and file changes will be reset. This cannot be undone.',
-            'Alle lokalen Einstellungen, Lesestatus und Dateiänderungen werden zurückgesetzt. Dies kann nicht rückgängig gemacht werden.',
+            'Erase all story progress, decisions, preferences and file changes? This cannot be undone.',
+            'Spielverlauf, Entscheidungen, Einstellungen und Dateiänderungen löschen? Das lässt sich nicht rückgängig machen.',
           )}
           action={() => dispatch({ type: 'reset' })}
         />

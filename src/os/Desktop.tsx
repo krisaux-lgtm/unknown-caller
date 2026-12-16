@@ -1,15 +1,25 @@
-import { useLayoutEffect, useReducer, useRef, useState, type MouseEvent } from 'react'
-import { apps, formatTime, names, text, translator, type App } from '../localization/text'
+import { useEffect, useLayoutEffect, useReducer, useRef, useState, type MouseEvent } from 'react'
+import {
+  apps,
+  storyDate,
+  formatTime,
+  names,
+  text,
+  translator,
+  type App,
+} from '../localization/text'
 import type { Props } from './Shell'
 import { current, manage } from './windows'
 import { Icon, Logo, Mark } from './Icon'
 import { Window } from './Window'
 import { Application } from '../apps/Application'
+import { book } from '../narrative/engine'
 import { contacts, letters } from '../core/messages'
 import s from '../styles/desktop.module.css'
 import { version } from '../../package.json'
 
-type Menu = { kind: 'launcher' | 'notifications' } | { kind: 'context'; x: number; y: number; app?: App }
+type Menu =
+  { kind: 'launcher' | 'notifications' } | { kind: 'context'; x: number; y: number; app?: App }
 const shortcuts = apps.slice(0, 6)
 const pinned = apps.slice(0, 4)
 export function Desktop({ state, dispatch, persistent }: Props) {
@@ -28,8 +38,9 @@ export function Desktop({ state, dispatch, persistent }: Props) {
   const visible = state.screen === 'desktop'
   const count = history.filter((n) => !n.read).length
   const badges: Partial<Record<App, number>> = {
-    messenger: contacts.filter((c) => unread.includes(c.id)).length,
-    mail: letters.filter((c) => unread.includes(c.id)).length,
+    messenger:
+      Number(unread.includes('unknown')) + contacts.filter((c) => unread.includes(c.id)).length,
+    mail: Number(unread.includes('slip')) + letters.filter((c) => unread.includes(c.id)).length,
   }
   useLayoutEffect(() => {
     const el = areaRef.current!
@@ -75,6 +86,20 @@ export function Desktop({ state, dispatch, persistent }: Props) {
     setMenu(undefined)
     send({ type: 'open', app, target, area })
   }
+  const node = state.story.node
+  const [alert, setAlert] = useState<string>()
+  const lastNode = useRef<string | null>(null)
+  useEffect(() => {
+    if (!node || lastNode.current === node) return
+    lastNode.current = node
+    const n = book.nodes.get(node)!
+    if (n.application?.type === 'open') open(n.application.app, n.application.target)
+    const target = n.application?.type === 'mail' ? n.application.id : n.conversation
+    setAlert(target)
+    const timer = window.setTimeout(() => setAlert(undefined), 8500)
+    return () => window.clearTimeout(timer)
+  }, [node])
+  const toast = history.find((n) => alert && n.target === alert && !n.read)
   const lock = () => dispatch({ type: 'lock' })
   const context = (e: MouseEvent, app?: App) => {
     e.preventDefault()
@@ -115,7 +140,9 @@ export function Desktop({ state, dispatch, persistent }: Props) {
             menuRef.current!.querySelectorAll<HTMLButtonElement>('button:enabled'),
           )
           const index = buttons.indexOf(document.activeElement as HTMLButtonElement)
-          buttons[(index + (e.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length]?.focus()
+          buttons[
+            (index + (e.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length
+          ]?.focus()
           e.preventDefault()
         }
         if (e.key === 'F6' && !menu) {
@@ -137,7 +164,7 @@ export function Desktop({ state, dispatch, persistent }: Props) {
       >
         <div className={s.clock} hidden={!!active}>
           <h1>{formatTime(minute)}</h1>
-          <p>{labels.date}</p>
+          <p>{storyDate(locale, state.story.day)}</p>
         </div>
         <div className={s.shortcuts}>
           {shortcuts.map((app, i) => (
@@ -178,14 +205,43 @@ export function Desktop({ state, dispatch, persistent }: Props) {
           if (index < 0) return null
           const frame = stack[index]
           return (
-            <Window key={app} {...{ frame, area, send, t, index }} active={active === app && visible}>
+            <Window
+              key={app}
+              {...{ frame, area, send, t, index }}
+              active={active === app && visible}
+            >
               <Application
+                active={active === app && visible && !menu}
                 {...{ frame, state, dispatch, open, t }}
                 close={() => send({ type: 'close', app })}
               />
             </Window>
           )
         })}
+        {!menu && toast && (
+          <div className={s.toast} data-toast={toast.target} aria-live="polite">
+            <div className={s.notice} data-unread="true">
+              <button
+                onClick={() => {
+                  setAlert(undefined)
+                  if (toast.action) open(toast.action, toast.target)
+                }}
+              >
+                <Icon app={toast.source} />
+                <span>
+                  <small>
+                    {title(toast.source)} · {formatTime(toast.minute)}
+                  </small>
+                  <b>{t(...toast.title)}</b>
+                  {t(...toast.body)}
+                </span>
+              </button>
+              <button title={t('Hide', 'Ausblenden')} onClick={() => setAlert(undefined)}>
+                <Mark name="close" />
+              </button>
+            </div>
+          </div>
+        )}
         {menu && (
           <div
             data-menu=""

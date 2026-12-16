@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 — Dialogue & Decision Engine
+
+- Added Chapter 1, The Message, with 11 decisions, bilingual callbacks, a night desk guest copy and a midnight preview checkpoint.
+- Added validated story data, deterministic scheduling, hidden variables, persistent flags and development-only inspection and acceleration.
+- Connected Messenger, taskbar badges, notifications, Mail and the virtual disk. Paused playback while locked or hidden. Kept historical messages translatable.
+- Migrated both previous save formats to schema 3. Verify story progress by replaying the recorded choices.
+- Added graph coverage, recovery tests, three browser routes and touch and keyboard checks. Kept the separate GitHub Pages branch and relative ZIP build.
+
 ## 0.2.0 — Virtual Operating System
 
 - Added an original lake wallpaper alongside the lookout, custom SVG icons, a launcher, context menus, taskbar, notification history and game-controlled time.

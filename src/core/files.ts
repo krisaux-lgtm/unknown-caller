@@ -1,3 +1,5 @@
+import type { Story } from '../narrative/model'
+import { duplicate } from '../narrative/desk'
 import lake from '../assets/lake.webp'
 import lookout from '../assets/lookout.webp'
 import type { Translate } from '../localization/text'
@@ -90,7 +92,20 @@ export type FileInfo = Info &
     | { kind: 'document'; body: (t: Translate) => string }
   )
 export const files = {
-  'Weekend.txt': { kind: 'document', folder: '/Documents', size: '1 KB', date: '17.10', body: notes },
+  'ECHO-17.txt': {
+    kind: 'document',
+    folder: '/Documents/Archive',
+    size: '1 KB',
+    date: '17.10',
+    body: duplicate,
+  },
+  'Weekend.txt': {
+    kind: 'document',
+    folder: '/Documents',
+    size: '1 KB',
+    date: '17.10',
+    body: notes,
+  },
   'North Shore.txt': {
     kind: 'document',
     folder: '/Documents',
@@ -130,9 +145,11 @@ export const files = {
 } satisfies Record<string, FileInfo>
 export type FileId = keyof typeof files
 export const fileIds = Object.keys(files) as FileId[]
-export type Disk = { trash: FileId[]; erased: FileId[] }
+export type Disk = { story?: Pick<Story, 'receipt' | 'day'>; trash: FileId[]; erased: FileId[] }
 export const available = (disk: Disk, id: FileId) =>
-  !disk.trash.includes(id) && !disk.erased.includes(id)
+  (id !== 'ECHO-17.txt' || !!disk.story?.receipt) &&
+  !disk.trash.includes(id) &&
+  !disk.erased.includes(id)
 export const parent = (path: string) => (path.slice(0, path.lastIndexOf('/')) || '/') as Folder
 export const pathOf = (id: FileId) => files[id].folder + '/' + id
 export const children = (disk: Disk, folder: Folder) => [

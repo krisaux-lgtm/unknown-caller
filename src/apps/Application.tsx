@@ -7,6 +7,7 @@ import { Settings } from './Settings'
 import { Terminal } from './Terminal'
 
 export type AppProps = Pick<Props, 'state' | 'dispatch'> & {
+  active: boolean
   frame: Frame
   open: (app: App, target?: string) => void
   close: () => void

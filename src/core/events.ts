@@ -1,8 +1,12 @@
+import type { Action } from '../narrative/engine'
+import type { Scheduled } from '../narrative/model'
 import type { wallpapers, FileId } from './files'
 import type { Notice } from './messages'
 
 export type Locale = 'en' | 'de'
 export type GameEvent =
+  | Action
+  | { type: 'suspend'; event: Scheduled; ms: number }
   | { type: 'start' }
   | { type: 'lock' }
   | { type: 'language'; locale: Locale }

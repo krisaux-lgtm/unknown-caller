@@ -1,8 +1,8 @@
 import type { App, Pair } from '../localization/text'
 import type { FileId } from './files'
 
-type Message = { minute: number; mine?: boolean; body: Pair }
-type Contact = {
+type Message = { day?: number; minute: number; mine?: boolean; body: Pair }
+export type Contact = {
   id: string
   name: string
   color: string
@@ -54,10 +54,17 @@ export const contacts: Contact[] = [
     online: true,
     typing: true,
     history: [
-      { minute: 1360, mine: true, body: ['Have you finished the prints?', 'Sind die Abzüge fertig?'] },
+      {
+        minute: 1360,
+        mine: true,
+        body: ['Have you finished the prints?', 'Sind die Abzüge fertig?'],
+      },
       {
         minute: 1373,
-        body: ['Just hung the last one up to dry.', 'Hab gerade den letzten zum Trocknen aufgehängt.'],
+        body: [
+          'Just hung the last one up to dry.',
+          'Hab gerade den letzten zum Trocknen aufgehängt.',
+        ],
       },
     ],
   },
@@ -77,7 +84,7 @@ export const contacts: Contact[] = [
   { id: 'sam', name: 'Sam Lee', color: '#ce99bb', online: false, history: [] },
 ]
 export type Mailbox = 'inbox' | 'sent' | 'drafts'
-type Letter = {
+export type Letter = {
   id: string
   box: Mailbox
   name: string

@@ -7,7 +7,11 @@ describe('game events', () => {
     const active = transition(initial, { type: 'start' })
     const german = transition(active, { type: 'language', locale: 'de' })
     expect(german).toEqual({ ...initial, screen: 'desktop', locale: 'de' })
-    expect(transition(german, { type: 'lock' })).toEqual({ ...initial, screen: 'boot', locale: 'de' })
+    expect(transition(german, { type: 'lock' })).toEqual({
+      ...initial,
+      screen: 'boot',
+      locale: 'de',
+    })
     expect(active.locale).toBe('en')
     expect(initial.screen).toBe('boot')
   })
@@ -27,7 +31,7 @@ describe('save format', () => {
     expect(load(access)).toEqual({ state: initial, writable: true })
     const state = transition(initial, { type: 'start' })
     expect(save(state, access)).toBe(true)
-    expect(JSON.parse(values.get(key)!)).toEqual({ ...state, version: 2 })
+    expect(JSON.parse(values.get(key)!)).toEqual({ ...state, version: 3 })
     expect(load(access).state).toEqual(state)
   })
   it.each([

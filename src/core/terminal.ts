@@ -1,5 +1,6 @@
+import { storyDate } from '../localization/text'
 import { children, files, isFolder, resolve, type Folder, type Disk } from './files'
-import { formatTime, text, type Translate } from '../localization/text'
+import { formatTime, type Translate } from '../localization/text'
 
 const commands = ['help', 'clear', 'ls', 'cd', 'pwd', 'cat', 'whoami', 'date', 'status', 'exit']
 type Result = { output?: string; cwd?: Folder; action?: 'exit' | 'clear' }
@@ -38,7 +39,12 @@ export function execute(
           ),
       }
     case 'date':
-      return { output: t(text.en.date, text.de.date) + ' · ' + formatTime(state.minute) }
+      return {
+        output:
+          t(storyDate('en', state.story?.day ?? 0), storyDate('de', state.story?.day ?? 0)) +
+          ' · ' +
+          formatTime(state.minute),
+      }
     case 'status':
       return {
         output: t(
@@ -51,7 +57,8 @@ export function execute(
     case 'pwd':
       return { output: cwd }
   }
-  if (cmd === 'cat' && !arg) return { output: t('Usage: cat "file name"', 'Aufruf: cat "Dateiname"') }
+  if (cmd === 'cat' && !arg)
+    return { output: t('Usage: cat "file name"', 'Aufruf: cat "Dateiname"') }
   const target = resolve(state, cwd, arg || (cmd === 'cd' ? '/' : '.'))
   if (!target) return { output: t('Path not found', 'Pfad nicht gefunden') + ': ' + arg }
   if (cmd === 'cd')

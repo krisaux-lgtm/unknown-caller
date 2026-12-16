@@ -454,3 +454,23 @@
     display: none;
   }
 }
+.toast {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  width: min(340px, 94%);
+  background: #101e2afa;
+  box-shadow: 0 12px 40px #0007;
+  border: 1px solid #a7d6f238;
+  border-radius: 10px;
+  overflow: hidden;
+  z-index: 12;
+  animation: arrive 0.2s ease-out;
+}
+.toast .notice {
+  margin: 0;
+  padding: 5px;
+}
+.toast .notice button:first-child {
+  align-items: flex-start;
+}

@@ -2,11 +2,21 @@
 
 ## State and saves
 
-`src/main.tsx` loads a single session. It updates the document language and persists game changes after render. `src/core/events.ts` defines events and `src/state/game.ts` is the pure reducer. The clock is minutes since fictional midnight. Only a clock event can advance it. The desktop, lock screen, notification records and terminal use the same time format.
+`src/main.tsx` loads a single session. It updates the document language and persists game changes after render. `src/core/events.ts` defines events and `src/state/game.ts` is the pure reducer. The clock is minutes since fictional midnight. Narrative deliveries advance it with whole-minute offsets. The legacy clock event can seed a pre-contact session. Day rollover is stored on the story and transcript entries. The desktop, lock screen, notification records and terminal use the same time format.
 
 `src/state/save.ts` reads only `unknown-caller.save`. Schema 1 stores screen and locale. Migration seeds the old lookout wallpaper and defaults for new fields. Schema 2 adds minute, wallpaper, volume, motion and flashing preferences, trash and erased file IDs, unread message IDs and notification history. The loader validates IDs, disjoint deletion sets, time and preference ranges, localized text pairs and application names before allowing writes.
 
-Missing data starts fresh. Invalid JSON, unsupported versions and invalid fields disable automatic writes to protect the existing value. Quota errors and denied access keep the session playable in memory. An explicit confirmed reset attempts to overwrite the game key with defaults, including when a malformed save blocked automatic writes. Multiple tabs can overwrite each other's valid saves. Unsaved changes are lost on reload.
+Schema 3 adds the active story, conversation log, choice sequence, flags, bounded variables, clock origin and day, pending phase, receipt stamp and checkpoint. A schema 2 migration retains the entire validated desktop and seeds a fresh narrative at its saved minute. Schema 1 uses the default story. The loader replays the prefix using the pure engine and accepts only a matching snapshot with a remaining delay within the authored duration. One key holds the entire transition, including app changes.
+
+Missing data starts fresh. Invalid JSON, unsupported versions and invalid fields disable automatic writes to protect the existing value. Quota errors and denied access keep the session playable in memory. An explicit confirmed reset attempts to overwrite the game key with defaults, including when a malformed save blocked automatic writes. Before writing, the session compares the stored value with the one it last read or wrote. Identical writes are skipped. A conflicting change disables saving for this session. This comparison is not an atomic lock, so use one tab. Unsaved changes are lost on reload.
+
+## Narrative playback
+
+See [the authoring guide](NARRATIVE.md) for node semantics. The chapter compiles once. The engine is deterministic and independent of React. `step` accepts a decision ID or a pending task. Stale task identities, duplicate replies and hidden choices cannot advance it. The game reducer commits the resulting story, fictional minute, targeted unread records and notices together.
+
+The active chapter has one sequential timeline. A single timeout above the window layer runs only on an unlocked, visible desktop. The pause and typing phases have distinct saved records. A monotonic clock measures time within a phase and never sets fictional timestamps. A lock, visibility change or page hide saves the remainder. If a browser process ends without a lifecycle event the current phase may restart from its last saved duration. There is no offline catch-up or per-tick write. Waiting for input and completion schedule nothing.
+
+Messenger resolves log IDs against the current language. It follows the tail until scrolled up and only reads the selected thread in the foreground at the tail. Each thread owns one replaceable alert. Mail and the shared virtual disk derive availability of the night desk copy from its delivery stamp. Removing it never changes the graph.
 
 ## Window lifetime
 
