@@ -25,4 +25,4 @@ Schema 3 migrates version 1 and 2 saves. Use a single tab. In-memory sessions ca
 
 Run `npm run package` for strict type checking, production bundling and `unknown-caller-0.3.0.zip`. For an itch.io draft, choose HTML, upload that ZIP, enable in-browser play and try a 1280 × 720 embed. The archive is self-contained. Serve via HTTP since file URLs can block JS modules. Offline cold starts are unsupported.
 
-The designated [GitHub Pages test site](https://krisaux-lgtm.github.io/unknown-caller/) is published separately from the source branch. See [testing and deployment](docs/TESTING.md), [architecture](docs/ARCHITECTURE.md), [design](docs/GAME_DESIGN.md), [roadmap](ROADMAP.md) and [changes](CHANGELOG.md).
+The designated [GitHub Pages test site](https://krisaux-lgtm.github.io/unknown-caller/) updates automatically after pushes and merges to `main` pass the build and tests. The workflow publishes through `gh-pages` and checks the public game in Chromium. See [testing and deployment](docs/TESTING.md), [architecture](docs/ARCHITECTURE.md), [design](docs/GAME_DESIGN.md), [roadmap](ROADMAP.md) and [changes](CHANGELOG.md).
