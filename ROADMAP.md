@@ -1,9 +1,9 @@
 # UNKNOWN CALLER roadmap
 
-Only the first milestone is complete. Each later phase requires explicit approval.
+The first two milestones are complete. Each later phase requires explicit approval.
 
 - [x] v0.1.0 — Technical Foundation
-- [ ] v0.2.0 — Virtual Operating System
+- [x] v0.2.0 — Virtual Operating System
 - [ ] v0.3.0 — Dialogue & Decision Engine
 - [ ] v0.4.0 — Investigation & Puzzle Systems
 - [ ] v0.5.0 — Full Story Implementation
@@ -11,6 +11,6 @@ Only the first milestone is complete. Each later phase requires explicit approva
 - [ ] v0.7.0 — Visual Quality Overhaul
 - [ ] v0.8.0 — Compatibility & Accessibility
 - [ ] v0.9.0 — QA, Playtesting & Marketing
-- [ ] v1.0.0 — Official Release
+- [ ] v1.0.0 — Official itch.io Release
 
-Proposed v0.2.0 work includes window management, taskbar, fictional clock and notifications. Introduce connected application shells for Messenger, mail, files, images, settings, recycle bin and a simulated terminal with an allowlist of fictional commands. Defer story logic and puzzles.
+Proposed v0.3.0 scope includes typed conversation records, choice and condition evaluation, deterministic state transitions, integration with Messenger and notifications, save migration and bilingual fixture tests. Wait for explicit approval. Puzzles and full story content remain in their scheduled phases.

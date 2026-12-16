@@ -1,9 +1,22 @@
-# UNKNOWN CALLER • 0.1.0
+# UNKNOWN CALLER • 0.2.0
 
-A technical foundation for a free, single-player browser horror game set in NEXUS OS. This build demonstrates boot, desktop, session locking and English/German preferences. It contains no playable chapters.
+A single-player psychological horror game in development for itch.io. This milestone is a working NEXUS OS desktop with fictional files and conversations. There are no playable chapters or scares yet.
 
-Use Node 24 and npm. Run `npm ci`, then `npm run dev`. Choose EN or DE, select Boot system and use Lock session to return. Reload to restore the current screen and language. The session lock is fictional.
+## Run locally
 
-Run `npm run package` to type-check, build and create `unknown-caller-0.1.0.zip`. For an itch.io draft, choose HTML, upload that ZIP, enable in-browser play and try a 1280 × 720 embed. The archive is self-contained. Serve via HTTP, since file URLs can block JS modules. Offline cold starts are unsupported.
+Use Node 24 and npm. Run `npm ci`, then `npm run dev`. Choose EN or DE and select **Boot system**. The clock starts at 23:47 and waits for game events. Locking returns to boot. Boot again to resume the current windows. Reloading keeps your saved preferences, screen, messages' read states, notifications and file changes but closes the windows. The lock is fictional.
 
-See [testing](docs/TESTING.md), [architecture](docs/ARCHITECTURE.md), [design](docs/GAME_DESIGN.md), [roadmap](ROADMAP.md) and [changes](CHANGELOG.md).
+## Explore NEXUS OS
+
+- Select an icon with a click, then double-click to open it. On touchscreens tap once. The NEXUS launcher lists all eight apps. Right-click a shortcut, running app, file or the desktop for actions.
+- Drag the title bar or resize at an edge or corner. Double-click the title bar to maximize or restore. A taskbar button focuses, minimizes or restores its window. Select the taskbar clock to show the desktop.
+- Use Tab, Enter or Space to navigate. Arrow keys move between shortcuts and menu items. Escape closes menus and confirmation dialogs. F6 cycles visible windows. Inside a window, Alt + arrows moves it and Alt + Shift + arrows resizes it.
+- In Mail, open Leo's image or Mira's document. In File Explorer, double-click a file or select it and choose **Open**. On touchscreens tap the file again or use **Open**. Delete moves a selected file to the Recycle Bin.
+- Try `help`, `ls`, `cd Documents` and `cat "North Shore.txt"` in Terminal. Up and Down recall commands. Paths and file names are stable in both languages. Everything runs against the game's virtual disk.
+- Use Settings to switch languages, wallpaper or motion. Volume and reduced flashing are saved for future audio and effects. Save reset and emptying the bin require confirmation.
+
+## Release
+
+Run `npm run package` for strict type checking, production bundling and `unknown-caller-0.2.0.zip`. For an itch.io draft, choose HTML, upload that ZIP, enable in-browser play and try a 1280 × 720 embed. The archive is self-contained. Serve via HTTP since file URLs can block JS modules. Offline cold starts are unsupported.
+
+The designated [GitHub Pages test site](https://krisaux-lgtm.github.io/unknown-caller/) is published separately from the source branch. See [testing and deployment](docs/TESTING.md), [architecture](docs/ARCHITECTURE.md), [design](docs/GAME_DESIGN.md), [roadmap](ROADMAP.md) and [changes](CHANGELOG.md).
