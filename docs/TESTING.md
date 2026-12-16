@@ -32,37 +32,12 @@ The graph test counts 289,224 complete decision sequences. It memoizes equivalen
 - Open both notification actions, change chats, inspect attachments and scroll the long text. Delete a photo, check Mail and Terminal, then restore it. Cancel both destructive dialogs before testing confirmation with a disposable save.
 - After page load, disable networking and try the same apps. The game has no runtime network dependency beyond loading its bundled assets.
 
-## Publish the test site after merge
+## Automatic GitHub Pages deployment
 
-The inspected v0.2.0 Pages branch at `2b7f961` contains built files and `.nojekyll` on `gh-pages`. There is no deployment workflow in the inspected `main` tree at `b19d8f8`. Merging source alone does not copy files to that branch.
+The [Pages workflow](../.github/workflows/pages.yml) runs after pushes to `main`, including merges. The repository uses **Settings → Pages → Deploy from a branch → gh-pages → / (root)**. Keep that setting and the existing branch environment protection. No personal token or external service is required.
 
-1. Review the v0.3.0 pull request, select **Merge pull request** and confirm the merge into `main`.
-2. Verify **Settings → Pages** still points at `gh-pages` and `/ (root)`. Preserve existing settings. If a separate publisher has already updated that branch, verify its output before publishing again.
-3. From a clean clone use the following commands in a POSIX shell. The temporary worktree is created from the current published branch. Replace only the prior generated files, preserving any other site files and branch history.
+1. The build job installs the locked dependencies under Node 24, runs Vitest, compiles strict TypeScript, creates the Vite bundle and itch.io ZIP, then runs the full Chromium suite. Only the tested `dist` directory becomes a deployment artifact. Failed builds leave the published site unchanged.
+2. The deployment job updates generated assets on `gh-pages` with a fast-forward push. It preserves `.nojekyll`, writes the source revision to `source-commit.txt` and explicitly requests a Pages build. GitHub does not start a branch build from a push made with `GITHUB_TOKEN` alone. Only this job needs write permissions.
+3. The verification job opens [the public testing URL](https://krisaux-lgtm.github.io/unknown-caller/) in a fresh Chromium context. It compares the HTML digest with the tested build, checks the source revision, reads the boot version from the rendered game and boots to 23:47. It retries while the CDN updates.
 
-```sh
-git switch main
-git pull --ff-only origin main
-npm ci
-npm test
-npm run package
-npm run e2e
-git fetch origin gh-pages
-git worktree add --detach ../unknown-caller-pages FETCH_HEAD
-git -C ../unknown-caller-pages rm -- index.html
-git -C ../unknown-caller-pages rm -- 'assets/index-*.js' 'assets/index-*.css' 'assets/lookout-*.webp' 'assets/lake-*.webp'
-cp -R dist/. ../unknown-caller-pages/
-touch ../unknown-caller-pages/.nojekyll
-git -C ../unknown-caller-pages add index.html assets .nojekyll
-git -C ../unknown-caller-pages diff --cached --stat
-```
-
-4. Check the staged changes. If they match the v0.3.0 build, publish with a normal fast-forward push. If the branch advanced, stop and rebuild from the updated branch.
-
-```sh
-git -C ../unknown-caller-pages commit -m "Publish UNKNOWN CALLER v0.3.0 on GitHub Pages"
-git -C ../unknown-caller-pages push origin HEAD:refs/heads/gh-pages
-git worktree remove ../unknown-caller-pages
-```
-
-5. Wait for the GitHub Pages build and deployment to succeed. Open [the designated test site](https://krisaux-lgtm.github.io/unknown-caller/) in a fresh session. Check the boot footer for v0.3.0, verify that assets load under `/unknown-caller/`, wait for UNKNOWN, choose a reply and reload while the contact is typing. Confirm one reply and one answer.
+Inspect [workflow runs](https://github.com/krisaux-lgtm/unknown-caller/actions/workflows/pages.yml) for build, deployment and verification results. If a service interruption occurs, use **Run workflow** on the latest `main`. To verify an existing deployment locally, build the matching revision, install Chromium and run `node scripts/verify-pages.mjs`. For rollback, revert the affected change on `main` through normal review. The same workflow will build and publish the reverted version.

@@ -16,6 +16,11 @@ try {
       const response = await page.goto(url, { timeout: 20000 })
       if (!response?.ok()) throw Error('HTTP ' + response?.status())
       if (digest(await response.body()) !== expected) throw Error('HTML differs from tested build')
+      if (process.env.GITHUB_SHA) {
+        const stamp = await page.request.get(url + 'source-commit.txt?rev=' + process.env.GITHUB_SHA, { timeout: 7000 })
+        if (!stamp.ok() || (await stamp.text()).trim() !== process.env.GITHUB_SHA)
+          throw Error('Published source revision is not current')
+      }
       await page.getByText('v' + version, { exact: true }).waitFor({ timeout: 7000 })
       await page.getByRole('button', { name: 'Boot system' }).click({ timeout: 5000 })
       await page.getByRole('heading', { name: '23:47' }).waitFor({ timeout: 5000 })
