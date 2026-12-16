@@ -1,22 +1,25 @@
-import { useEffect, useReducer, useState } from 'react'
+import { usePlayback } from './narrative/usePlayback'
+import { useLayoutEffect, useReducer, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { initial, transition } from './state/game'
-import { load, save } from './state/save'
+import { transition } from './state/game'
+import { openSession } from './state/save'
 import { Shell } from './os/Shell'
 
-const session = load()
+const session = openSession()
 function Game() {
   const [state, dispatch] = useReducer(transition, session.state)
   const [persistent, setPersistent] = useState(session.writable)
-  useEffect(() => {
+  const freeze = usePlayback(state, dispatch)
+  useLayoutEffect(() => {
     document.documentElement.lang = state.locale
-    if (persistent && !save(state)) setPersistent(false)
+    if (persistent && !session.persist(state)) setPersistent(false)
   }, [state, persistent])
   return (
     <Shell
       state={state}
       dispatch={(event) => {
-        if (event.type === 'reset') setPersistent(save(initial))
+        if (event.type === 'lock') freeze()
+        if (event.type === 'reset') setPersistent(session.reset())
         dispatch(event)
       }}
       persistent={persistent}

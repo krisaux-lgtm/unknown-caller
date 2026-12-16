@@ -1,9 +1,13 @@
+import { begin, book, step } from '../narrative/engine'
+import type { Story } from '../narrative/model'
+import { slip } from '../narrative/desk'
 import type { GameEvent, Locale } from '../core/events'
 import { available, type Disk, type wallpapers } from '../core/files'
 import { notices, type Notice } from '../core/messages'
 
 export type GameState = Readonly<
   Disk & {
+    story: Story
     screen: 'boot' | 'desktop'
     locale: Locale
     minute: number
@@ -16,10 +20,12 @@ export type GameState = Readonly<
   }
 >
 
+const openingMinute = 23 * 60 + 47
 export const initial: GameState = {
   screen: 'boot',
+  story: begin(openingMinute),
   locale: 'en',
-  minute: 23 * 60 + 47,
+  minute: openingMinute,
   wallpaper: 'lake',
   volume: 65,
   motion: false,
@@ -32,6 +38,64 @@ export const initial: GameState = {
 
 export function transition(state: GameState, event: GameEvent): GameState {
   switch (event.type) {
+    case 'suspend': {
+      if (
+        event.event !== state.story.pending ||
+        !Number.isInteger(event.ms) ||
+        event.ms < 0 ||
+        event.ms > event.event.ms
+      )
+        return state
+      return { ...state, story: { ...state.story, pending: { ...event.event, ms: event.ms } } }
+    }
+    case 'due':
+    case 'reply': {
+      if (state.screen !== 'desktop') return state
+      const progress = step(state, event)
+      if (progress === state) return state
+      const { story, minute } = progress
+      let result = { ...state, ...progress }
+      if (event.type === 'reply' || story.node === state.story.node) return result
+      const n = book.nodes.get(story.node!)!
+      function receive(target: string, notice?: Notice) {
+        if (!result.unread.includes(target))
+          result = { ...result, unread: [...result.unread, target] }
+        if (notice)
+          result = {
+            ...result,
+            history: [notice, ...result.history.filter((x) => x.id !== notice.id)],
+          }
+      }
+      receive(
+        n.conversation,
+        n.notify === false
+          ? undefined
+          : {
+              id: 'chat.' + n.conversation,
+              title: book.characters.get(n.speaker)!.name,
+              body: n.body,
+              source: 'messenger',
+              action: 'messenger',
+              target: n.conversation,
+              minute,
+              read: false,
+            },
+      )
+      if (n.application?.type === 'mail') {
+        const mail = slip(minute)
+        receive(mail.id, {
+          id: 'mail.' + mail.id,
+          title: mail.title,
+          body: ['North Shore · Night desk', 'Nordufer · Nachtdienst'],
+          source: 'mail',
+          action: 'mail',
+          target: mail.id,
+          minute,
+          read: false,
+        })
+      }
+      return result
+    }
     case 'language':
       return { ...state, locale: event.locale }
     case 'start':
@@ -41,8 +105,11 @@ export function transition(state: GameState, event: GameEvent): GameState {
     case 'reset':
       return initial
     case 'clock':
-      return Number.isInteger(event.minute) && event.minute >= 0 && event.minute < 1440
-        ? { ...state, minute: event.minute }
+      return !state.story.node &&
+        Number.isInteger(event.minute) &&
+        event.minute >= 0 &&
+        event.minute < 1440
+        ? { ...state, minute: event.minute, story: { ...state.story, start: event.minute } }
         : state
     case 'volume':
       return Number.isInteger(event.value) && event.value >= 0 && event.value <= 100
@@ -59,6 +126,11 @@ export function transition(state: GameState, event: GameEvent): GameState {
     case 'empty':
       return { ...state, erased: [...state.erased, ...state.trash], trash: [] }
     case 'read':
+      if (
+        !state.unread.includes(event.id) &&
+        !state.history.some((n) => n.target === event.id && !n.read)
+      )
+        return state
       return {
         ...state,
         unread: state.unread.filter((id) => id !== event.id),
