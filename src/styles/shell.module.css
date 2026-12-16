@@ -1,0 +1,69 @@
+:root {
+  --ink:#edf7f8;
+  --accent:#97e5ec;
+  --dim:#9fb4c0;
+  --night:#06141e;
+  --mono:'Courier New',monospace;
+  color:var(--ink);
+  font:16px Arial,sans-serif;
+}
+main {
+  display:flex;
+  flex-direction:column;
+  min-height:100dvh;
+  background: url('../assets/lookout.webp') center / 100% 100% no-repeat;
+}
+header,footer,strong,.action,.languages {display:flex;align-items:center}
+header,footer {padding:0 4vw;justify-content:space-between}
+header {height:clamp(68px,12vh,114px)}
+strong {letter-spacing:.15em;gap:12px;font-size:15px}
+strong svg {color:var(--accent)}
+button {cursor:pointer;text-transform:uppercase;font:bold 14px var(--mono);letter-spacing:.1em;color:inherit;background:none;border:0}
+button:focus-visible {outline:3px solid white;outline-offset:5px}
+.languages button {color:var(--dim);padding:10px 13px}
+.languages button+button {border-left:1px solid #ffffff42}
+.languages button[aria-pressed=true],.languages button:hover {color:white}
+section {margin:auto 0 auto 9vw;padding:26px 0 7vh}
+.wave {fill:#ff665e}
+h1 {
+  margin:22px 0 0;
+  font-size:min(8vw,15vh);
+  line-height:.94;
+  letter-spacing:.025em;
+  text-transform:uppercase;
+  background:repeating-linear-gradient(#edfafb 0 3px,#c3d6db 3px 4px);
+  background-clip:text;
+  color:transparent;
+}
+.action {
+  margin-top:clamp(32px,6vh,72px);
+  gap:15px;
+  padding:17px 30px;
+  background:var(--accent);
+  color:var(--night);
+  border-radius:3px;
+  transition:background .18s;
+}
+.action:hover {background:#d6fbff}
+.action:active {background:#6cb9c7}
+footer {height:70px;font:14px var(--mono);gap:20px;color:var(--dim)}
+footer span {text-transform:uppercase;letter-spacing:.12em;font-size:12px;display:flex;align-items:center;gap:12px}
+footer span:before {content:'';width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px #88ecff99}
+small {margin-right:auto;border-left:1px solid #ffffff36;padding-left:20px;font-size:13px}
+time {color:var(--ink);letter-spacing:.1em}
+.desktop header,.desktop footer {background:#040d18cc;height:54px}
+.desktop p {font:18px var(--mono)}
+.desktop .action {color:white;background:#091921aa;border:1px solid #ffffff50}
+.desktop .action:hover {background:#234455}
+@media(max-aspect-ratio: 4/3){
+ main {background-size:cover;background-position:85% center}
+ section {margin-left:6vw}
+}
+@media(max-aspect-ratio: 1/1){
+ main {background-image:linear-gradient(90deg,#010815ba,transparent),url('../assets/lookout.webp');background-position:78% center}
+ section {margin-top:auto;margin-bottom:3vh}
+ h1 {font-size:13vw}
+ footer {gap:10px}
+ small {padding-left:10px}
+}
+@media(prefers-reduced-motion:reduce){.action{transition:none}}
