@@ -1,3 +1,4 @@
+import { empty, investigate, recordReply, type Journal } from '../investigation/engine'
 import { begin, book, step } from '../narrative/engine'
 import type { Story } from '../narrative/model'
 import { slip } from '../narrative/desk'
@@ -8,6 +9,7 @@ import { notices, type Notice } from '../core/messages'
 export type GameState = Readonly<
   Disk & {
     story: Story
+    journal: Journal
     screen: 'boot' | 'desktop'
     locale: Locale
     minute: number
@@ -22,6 +24,7 @@ export type GameState = Readonly<
 
 const openingMinute = 23 * 60 + 47
 export const initial: GameState = {
+  journal: empty,
   screen: 'boot',
   story: begin(openingMinute),
   locale: 'en',
@@ -38,6 +41,15 @@ export const initial: GameState = {
 
 export function transition(state: GameState, event: GameEvent): GameState {
   switch (event.type) {
+    case 'write':
+    case 'star':
+    case 'hint':
+    case 'solve':
+    case 'collect': {
+      if (state.screen !== 'desktop') return state
+      const journal = investigate(state, event)
+      return journal === state.journal ? state : { ...state, journal }
+    }
     case 'suspend': {
       if (
         event.event !== state.story.pending ||
@@ -55,8 +67,12 @@ export function transition(state: GameState, event: GameEvent): GameState {
       if (progress === state) return state
       const { story, minute } = progress
       let result = { ...state, ...progress }
-      if (event.type === 'reply' || story.node === state.story.node) return result
+      if (event.type === 'reply')
+        return { ...result, journal: recordReply(state.story, state.journal, event.id) }
+      if (story.node === state.story.node) return result
       const n = book.nodes.get(story.node!)!
+      if (n.id === 'extension')
+        result.journal = investigate(result, { type: 'collect', id: 'claim' })
       function receive(target: string, notice?: Notice) {
         if (!result.unread.includes(target))
           result = { ...result, unread: [...result.unread, target] }
@@ -106,6 +122,7 @@ export function transition(state: GameState, event: GameEvent): GameState {
       return initial
     case 'clock':
       return !state.story.node &&
+        !state.journal.entries.length &&
         Number.isInteger(event.minute) &&
         event.minute >= 0 &&
         event.minute < 1440

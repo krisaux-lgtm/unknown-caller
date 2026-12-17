@@ -24,6 +24,10 @@ This example needs existing destinations named `wait` and `confide`. Delay and t
 - Incoming messages normally replace the latest alert for their thread. Set `notify: false` for a quiet unread message. An application event can deliver the guest copy or request opening an app with an optional target. Prefer a player-initiated notification action to stealing focus.
 - Run `npm test` before bundling. Compilation rejects duplicate IDs, missing participants, incomplete translations, invalid field changes or predicates, dangling destinations, cycles, unreachable mandatory nodes and ambiguous or absent exits. The chapter test additionally checks actual condition reachability and every supported combination of choices. Adjust chapter-specific assertions deliberately if changing authored counts or timing.
 
+## Evidence-dependent dialogue
+
+Use the optional `evidence` field on a choice or the final options object of an exchange row. Add the reply ID to the corresponding dialogue puzzle and retain a fallback. Pass the journal to `options` for actual play. Omitting it enumerates the underlying dialogue graph for validation and legacy replay. The game reducer always passes the live journal. Read [the investigation format](INVESTIGATION.md) for gates, source conditions and save semantics.
+
 ## Development only
 
 Boot `npm run dev` with `?fast` for 20× scheduling. In the console use `window.nexusStory.inspect()` for a detached snapshot, visible replies and current branch data. `step()` advances one pending phase. `choose('help')` submits a visible response through the reducer. `reset()` asks for confirmation before removing local progress. Use a disposable development origin for simulations. Production strips the console API and timing override.

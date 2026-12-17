@@ -60,6 +60,7 @@ const colors: Record<App, string[]> = {
   messenger: ['#cdbaff', '#7253e9'],
   files: ['#ffe19a', '#ed9b42'],
   mail: ['#a0e9ff', '#4385ec'],
+  notes: ['#ffe9b2', '#ffad68'],
   terminal: ['#273f50', '#0a151f'],
   settings: ['#ecf6ff', '#7893b2'],
   bin: ['#ccfff9', '#539b9f'],
@@ -101,9 +102,24 @@ export const Icon = memo(function Icon({ app, size = 24 }: { app: App; size?: nu
         <path fill="#d2f3ff" d="M4 16q1-4 6-4h44q5 0 6 4L36 35q-4 3-8 0z" />
       </>
     ),
+    notes: (
+      <>
+        <rect x="10" y="5" width="46" height="54" rx="8" fill={paint} />
+        <path d="M19 6v52M27 21h21M27 30h21M27 39h14" stroke="#98512d" strokeWidth="3" />
+      </>
+    ),
     terminal: (
       <>
-        <rect x="4" y="9" width="56" height="46" rx="6" stroke="#90b4c6" strokeWidth="2" fill={paint} />
+        <rect
+          x="4"
+          y="9"
+          width="56"
+          height="46"
+          rx="6"
+          stroke="#90b4c6"
+          strokeWidth="2"
+          fill={paint}
+        />
         <path
           d="M16 22l10 10-10 10m16 0h14"
           fill="none"

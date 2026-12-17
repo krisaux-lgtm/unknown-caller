@@ -1,3 +1,7 @@
+import { Collect, Password, Help } from './Notes'
+import { locked, done } from '../investigation/engine'
+import { clue, documentFor, puzzle } from '../investigation/catalog'
+import n from '../styles/notes.module.css'
 import { useEffect, useState, useRef, useLayoutEffect } from 'react'
 import {
   available,
@@ -199,7 +203,8 @@ export function Explorer({ state, dispatch, t, open }: AppProps) {
                   const touch =
                     (e.nativeEvent as PointerEvent).pointerType === 'touch' ||
                     matchMedia('(pointer:coarse)').matches
-                  if (!e.detail || (touch && (isFolder(entry) || selected === entry))) navigate(entry)
+                  if (!e.detail || (touch && (isFolder(entry) || selected === entry)))
+                    navigate(entry)
                 }}
                 onDoubleClick={() => navigate(entry)}
               >
@@ -208,6 +213,9 @@ export function Explorer({ state, dispatch, t, open }: AppProps) {
                     <img src={file.src} alt="" />
                   ) : (
                     <Icon app={file?.kind ?? 'files'} size={grid ? 48 : 24} />
+                  )}
+                  {!isFolder(entry) && locked(state, entry) && (
+                    <small>{t('Locked', 'Gesperrt')} · </small>
                   )}
                   {isFolder(entry) ? names[entry] : entry}
                 </span>
@@ -275,9 +283,41 @@ export function Bin({ state, dispatch, t }: AppProps) {
   )
 }
 
-export function Viewer({ state, t, frame, open }: AppProps) {
+function Register(props: AppProps) {
+  const { t, state, dispatch } = props,
+    p = puzzle('extract')
+  const entry = state.journal.progress[p.id]
+  const lines = files['Keycard.txt'].body(t).split('\n')
+  return (
+    <div className={s.paper} tabIndex={0}>
+      {lines.map((line, i) => {
+        const answer = Object.entries(p.answers!).find(([, label]) => t(...label) === line)?.[0]
+        if (!answer) return <div key={i}>{line || ' '}</div>
+        if (entry?.done)
+          return (
+            <div key={i}>
+              {p.solutions.includes(answer) ? <mark className={n.saved}>✓ {line}</mark> : line}
+            </div>
+          )
+        return (
+          <button
+            className={n.line}
+            key={i}
+            data-line={answer}
+            onClick={() => dispatch({ type: 'solve', id: p.id, answer })}
+          >
+            {line}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+export function Viewer(props: AppProps) {
+  const { state, t, frame, open } = props
+  const target = frame.target?.replace(/^archive:/, '') as FileId
   const ids = fileIds.filter((id) => files[id].kind === frame.app && available(state, id))
-  const [id, setId] = useState<FileId | undefined>((frame.target as FileId) || ids[0])
+  const [id, setId] = useState<FileId | undefined>(target || ids[0])
   const [zoom, setZoom] = useState(1)
   const photo = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
@@ -289,11 +329,16 @@ export function Viewer({ state, t, frame, open }: AppProps) {
   const index = id ? ids.indexOf(id) : -1
   useEffect(() => {
     if (frame.target) {
-      setId(frame.target as FileId)
+      setId(target)
       setZoom(1)
     }
   }, [frame.revision])
-  if (!id || index < 0)
+  const doc = id && documentFor(id)
+  const archive =
+    doc?.archive &&
+    frame.target === 'archive:' + id &&
+    (doc.archive !== 'slip' || state.story.receipt)
+  if (!id || (index < 0 && !archive))
     return (
       <Empty>
         {t('File unavailable', 'Datei nicht verfügbar')}
@@ -320,17 +365,20 @@ export function Viewer({ state, t, frame, open }: AppProps) {
       <div className={s.toolbar}>
         <Tool
           icon="back"
-          disabled={ids.length < 2}
+          disabled={ids.length < 2 || index < 0}
           label={t('Previous', 'Zurück')}
           onClick={() => change(-1)}
         />
         <Tool
           icon="forward"
-          disabled={ids.length < 2}
+          disabled={ids.length < 2 || index < 0}
           label={t('Next', 'Weiter')}
           onClick={() => change(1)}
         />
-        <span className={s.space}>{id}</span>
+        <span className={s.space}>
+          {archive ? t('Archive · ', 'Archiv · ') : ''}
+          {id}
+        </span>
         {file.kind === 'image' && (
           <>
             <Tool
@@ -350,7 +398,11 @@ export function Viewer({ state, t, frame, open }: AppProps) {
           </>
         )}
       </div>
-      {file.kind === 'document' ? (
+      {locked(state, id) ? (
+        <Password {...props} />
+      ) : id === 'Keycard.txt' ? (
+        <Register {...props} />
+      ) : file.kind === 'document' ? (
         <pre key={id} tabIndex={0} className={s.paper}>
           {file.body(t)}
         </pre>
@@ -362,15 +414,65 @@ export function Viewer({ state, t, frame, open }: AppProps) {
             width={file.width}
             height={file.height}
             style={{
-              width: 'calc(min(100cqw, ' + (100 * file.width) / file.height + 'cqh) * ' + zoom + ')',
+              width:
+                'calc(min(100cqw, ' + (100 * file.width) / file.height + 'cqh) * ' + zoom + ')',
             }}
           />
         </div>
       )}
+      {doc && !locked(state, id) && (
+        <div className={n.inspect} key={'meta' + id}>
+          {id === 'Keycard.txt' && !done(state.journal, 'extract') ? (
+            <div className={n.prompt}>
+              {t(...puzzle('extract').question)}
+              {!!state.journal.progress.extract?.attempts && (
+                <div role="alert">
+                  {t(
+                    'That entry doesn’t give Alex a key.',
+                    'Dieser Eintrag gibt Alex keinen Schlüssel.',
+                  )}
+                </div>
+              )}
+              <Help {...props} p={puzzle('extract')} />
+            </div>
+          ) : (
+            id !== 'Aurora.webp' && <Collect {...props} id={doc.clue} />
+          )}
+          <details>
+            <summary>
+              {id === 'Aurora.webp'
+                ? t('Inspect Leo’s annotation', 'Leos Anmerkung ansehen')
+                : t('Inspect metadata', 'Metadaten ansehen')}
+            </summary>
+            <small>
+              {t('Created', 'Erstellt')} {doc.created} · {t('Modified', 'Geändert')} {file.date}
+            </small>
+            {id === 'Keycard.txt' && (
+              <>
+                <p>{t(...clue('imprint').body)}</p>
+                <Collect {...props} id="imprint" />
+              </>
+            )}
+            {id === 'Aurora.webp' && (
+              <>
+                <p>{t(...clue('photo').body)}</p>
+                <Collect {...props} id="photo" />
+              </>
+            )}
+            {doc.archive && (
+              <button onClick={() => open('mail', doc.archive)}>
+                {t('Mail', 'E-Mail')} <Mark name="open" size={13} />
+              </button>
+            )}
+          </details>
+        </div>
+      )}
       <div className={s.info}>
         {pathOf(id)} ·{' '}
-        {file.kind === 'image' ? file.width + ' × ' + file.height : t('Read only', 'Schreibgeschützt')} ·{' '}
-        {file.size} · {file.date}
+        {file.kind === 'image'
+          ? file.width + ' × ' + file.height
+          : t('Read only', 'Schreibgeschützt')}{' '}
+        · {file.size} · {file.date}
       </div>
     </>
   )

@@ -4,6 +4,7 @@ import type { App, Translate } from '../localization/text'
 import { Messenger, Mail } from './Communications'
 import { Explorer, Bin, Viewer } from './Files'
 import { Settings } from './Settings'
+import { Notes } from './Notes'
 import { Terminal } from './Terminal'
 
 export type AppProps = Pick<Props, 'state' | 'dispatch'> & {
@@ -22,6 +23,7 @@ const components = {
   image: Viewer,
   document: Viewer,
   settings: Settings,
+  notes: Notes,
   terminal: Terminal,
 }
 

@@ -33,6 +33,7 @@ export const names = {
   bin: ['Recycle Bin', 'Papierkorb'],
   image: ['Image Viewer', 'Bildanzeige'],
   document: ['Text Viewer', 'Textanzeige'],
+  notes: ['Notes', 'Notizen'],
 } satisfies Record<string, Pair>
 export type App = keyof typeof names
 export const apps = Object.keys(names) as App[]

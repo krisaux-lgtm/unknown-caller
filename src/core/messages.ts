@@ -122,6 +122,19 @@ export const letters: Letter[] = [
     attachment: 'North Shore.txt',
   },
   {
+    id: 'booking',
+    box: 'inbox',
+    name: 'North Shore',
+    address: 'reservations@northshore.test',
+    minute: 1422,
+    title: ['Point Cabin · key notice', 'Hütte auf der Landzunge · Schlüssel'],
+    body: [
+      'Alex,\n\nPoint Cabin · two guests · arrival Saturday, 18 October. Your locker is 62.\n\nA key has been issued against your booking.\nKey tag   62/17   (locker / day of issue)\n\nYour travel wallet keeps a protected copy of the register below. If you have not arrived, leave the signature line blank.',
+      'Hallo Alex,\n\nHütte auf der Landzunge · zwei Gäste · Anreise Samstag, 18. Oktober. Dein Schließfach ist die 62.\n\nFür deine Buchung wurde ein Schlüssel ausgegeben.\nSchlüsselmarke   62/17   (Fach / Ausgabetag)\n\nUnten findest du die geschützte Kopie des Schlüsselbuchs aus deiner Reisemappe. Falls du noch nicht angereist bist, lass das Unterschriftsfeld frei.',
+    ],
+    attachment: 'Keycard.txt',
+  },
+  {
     id: 'library',
     box: 'inbox',
     name: 'West Library',

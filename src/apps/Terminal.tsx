@@ -13,7 +13,7 @@ function Prompt({ cwd }: { cwd: Folder }) {
     </span>
   )
 }
-export function Terminal({ state, t, close }: AppProps) {
+export function Terminal({ state, dispatch, t, close }: AppProps) {
   const [cwd, setCwd] = useState<Folder>('/')
   const [lines, setLines] = useState<Line[]>([])
   const [history, setHistory] = useState<string[]>([])
@@ -47,6 +47,7 @@ export function Terminal({ state, t, close }: AppProps) {
         onSubmit={(e) => {
           e.preventDefault()
           const result = execute(input, cwd, state, t)
+          if (result.collect) dispatch({ type: 'collect', id: result.collect, via: 'terminal' })
           if (result.action === 'exit') return close()
           if (result.action === 'clear') {
             setLines([])
@@ -77,7 +78,10 @@ export function Terminal({ state, t, close }: AppProps) {
           onKeyDown={(e) => {
             if (e.altKey || !['ArrowUp', 'ArrowDown'].includes(e.key)) return
             e.preventDefault()
-            const next = Math.min(history.length, Math.max(0, position + (e.key === 'ArrowUp' ? 1 : -1)))
+            const next = Math.min(
+              history.length,
+              Math.max(0, position + (e.key === 'ArrowUp' ? 1 : -1)),
+            )
             if (position === 0) setDraft(input)
             setInput(next === 0 ? draft : history[next - 1])
             setPosition(next)

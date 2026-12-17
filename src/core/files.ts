@@ -1,3 +1,4 @@
+import { register } from '../investigation/catalog'
 import type { Story } from '../narrative/model'
 import { duplicate } from '../narrative/desk'
 import lake from '../assets/lake.webp'
@@ -92,6 +93,37 @@ export type FileInfo = Info &
     | { kind: 'document'; body: (t: Translate) => string }
   )
 export const files = {
+  'Keycard.txt': {
+    kind: 'document',
+    folder: '/Documents',
+    size: '1 KB',
+    date: '17.10',
+    body: (t: Translate) =>
+      t(
+        `NORTH SHORE   /   POINT CABIN
+KEY REGISTER  •   62/17
+
+${Object.values(register)
+  .map((row) => t(...row))
+  .join('\n')}
+Guest            Alex
+Signature        __________________
+
+Return to the red box on departure.
+Do not leave a child alone in the cabin.`,
+        `NORDUFER      /   HÜTTE AUF DER LANDZUNGE
+SCHLÜSSELBUCH •   62/17
+
+${Object.values(register)
+  .map((row) => t(...row))
+  .join('\n')}
+Gast             Alex
+Unterschrift     __________________
+
+Bei Abreise in den roten Kasten werfen.
+Kinder nicht allein in der Hütte lassen.`,
+      ),
+  },
   'ECHO-17.txt': {
     kind: 'document',
     folder: '/Documents/Archive',
@@ -145,7 +177,12 @@ export const files = {
 } satisfies Record<string, FileInfo>
 export type FileId = keyof typeof files
 export const fileIds = Object.keys(files) as FileId[]
-export type Disk = { story?: Pick<Story, 'receipt' | 'day'>; trash: FileId[]; erased: FileId[] }
+export type Disk = {
+  journal?: import('../investigation/engine').Journal
+  story?: Pick<Story, 'receipt' | 'day'>
+  trash: FileId[]
+  erased: FileId[]
+}
 export const available = (disk: Disk, id: FileId) =>
   (id !== 'ECHO-17.txt' || !!disk.story?.receipt) &&
   !disk.trash.includes(id) &&

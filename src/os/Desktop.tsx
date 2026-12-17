@@ -20,8 +20,8 @@ import { version } from '../../package.json'
 
 type Menu =
   { kind: 'launcher' | 'notifications' } | { kind: 'context'; x: number; y: number; app?: App }
-const shortcuts = apps.slice(0, 6)
-const pinned = apps.slice(0, 4)
+const shortcuts = apps.slice(0, 6).concat('notes')
+const pinned = apps.slice(0, 4).concat('notes')
 export function Desktop({ state, dispatch, persistent }: Props) {
   const { locale, minute, history, unread } = state
   const t = translator(locale),

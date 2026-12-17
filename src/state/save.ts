@@ -1,3 +1,4 @@
+import { migrateJournal, validJournal } from '../investigation/engine'
 import { begin, restore } from '../narrative/engine'
 import { initial, type GameState } from './game'
 import { fileIds } from '../core/files'
@@ -31,11 +32,16 @@ function decode(data: GameState & { version: number }): GameState | undefined {
   const story =
     data.version === 2
       ? begin(data.minute)
-      : data.version === 3
-        ? restore(data.story, data.minute)
+      : data.version === 3 || data.version === 4
+        ? restore(
+            data.story,
+            data.minute,
+            data.version === 4 ? data.journal : migrateJournal(data.story),
+          )
         : undefined
   if (
     !story ||
+    (data.version === 4 && !validJournal(data.journal, story)) ||
     typeof motion !== 'boolean' ||
     typeof flashing !== 'boolean' ||
     !minute(data.minute) ||
@@ -63,6 +69,7 @@ function decode(data: GameState & { version: number }): GameState | undefined {
   )
     return
   return {
+    journal: data.version === 4 ? data.journal : migrateJournal(story),
     story,
     screen,
     locale,
@@ -95,7 +102,7 @@ export function load(access = browser) {
   return { state, writable }
 }
 
-const encode = (state: GameState) => JSON.stringify({ ...state, version: 3 })
+const encode = (state: GameState) => JSON.stringify({ ...state, version: 4 })
 export function save(state: GameState, access = browser) {
   try {
     access().setItem(key, encode(state))

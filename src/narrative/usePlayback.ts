@@ -48,7 +48,8 @@ export function usePlayback(state: GameState, dispatch: Dispatch<GameEvent>) {
     const n = s.node && book.nodes.get(s.node)
     Object.assign(window, {
       nexusStory: {
-        inspect: () => structuredClone({ ...s, options: options(s), branches: n && n.branches }),
+        inspect: () =>
+          structuredClone({ ...s, options: options(s, state.journal), branches: n && n.branches }),
         step: () => task && dispatch({ type: 'due', event: task }),
         choose: (id: string) => dispatch({ type: 'reply', id }),
         reset: () => {

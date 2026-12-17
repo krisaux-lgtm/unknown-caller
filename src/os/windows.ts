@@ -23,6 +23,7 @@ const preferred: Record<App, [number, number]> = {
   terminal: [692, 426],
   bin: [628, 404],
   image: [834, 556],
+  notes: [750, 580],
   document: [644, 520],
 }
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
