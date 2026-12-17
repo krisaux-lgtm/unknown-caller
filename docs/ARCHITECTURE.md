@@ -16,7 +16,11 @@ See [the authoring guide](NARRATIVE.md) for node semantics. The chapter compiles
 
 The active chapter has one sequential timeline. A single timeout above the window layer runs only on an unlocked, visible desktop. The pause and typing phases have distinct saved records. A monotonic clock measures time within a phase and never sets fictional timestamps. A lock, visibility change or page hide saves the remainder. If a browser process ends without a lifecycle event the current phase may restart from its last saved duration. There is no offline catch-up or per-tick write. Waiting for input and completion schedule nothing.
 
-Messenger resolves log IDs against the current language. It follows the tail until scrolled up and only reads the selected thread in the foreground at the tail. Each thread owns one replaceable alert. Mail and the shared virtual disk derive availability of the night desk copy from its delivery stamp. Removing it never changes the graph.
+Messenger resolves log IDs against the current language. It follows the tail until scrolled up and only reads the selected thread in the foreground at the tail. Each thread owns one replaceable alert. Mail and the shared virtual disk derive availability of the night desk copy from its delivery stamp. Removing it leaves a read-only Mail copy for the investigation.
+
+## Investigations
+
+See [investigation authoring](INVESTIGATION.md). Schema 4 adds the journal to the same atomic snapshot. Story delivery and the recorded claim share one transition. The narrative engine checks the journal at reply time and the reducer records the accepted confrontation. The scheduler needs no polling or extra timers. Viewers and Terminal share the same lock predicate. Notes uses stable IDs to derive translated clippings, associations, source links and current objectives. Window-local search, filters, drafts of passwords and scroll positions are transient. Player notes persist as plain text.
 
 ## Window lifetime
 

@@ -35,6 +35,7 @@ test('desktop, applications and compact layouts', async ({ page }, testInfo) => 
             'Mail',
             'Image Viewer',
             'Text Viewer',
+            'Notes',
             'Terminal',
             'Settings',
             'Recycle Bin',

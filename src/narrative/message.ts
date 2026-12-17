@@ -15,7 +15,7 @@ type Exchange = [
   tone: Tone,
   reply: Pair,
   answer: Pair,
-  extra?: Partial<Pick<Choice, 'silent' | 'when'>>,
+  extra?: Partial<Pick<Choice, 'silent' | 'when' | 'evidence'>>,
 ]
 function line(
   scene: string,
@@ -387,6 +387,58 @@ export const chapter: Chapter = {
             'I tried. I can only cancel calls that haven’t happened.',
             'Hab ich versucht. Ich kann nur Weckrufe stornieren, die noch ausstehen.',
           ],
+        ],
+        [
+          'minute',
+          'suspicion',
+          [
+            'The kitchen called a minute before the key went out. Who let them in?',
+            'Der Anruf kam eine Minute vor der Schlüsselausgabe. Wer hat sie reingelassen?',
+          ],
+          [
+            'I checked the box. The paper seal is still across the lid. How did you get the key out?',
+            'Ich hab am Kasten nachgesehen. Das Papiersiegel klebt noch über dem Deckel. Wie hast du den Schlüssel rausgeholt?',
+          ],
+          { evidence: 'key' },
+        ],
+        [
+          'window',
+          'defiance',
+          [
+            'The kitchen was lit last night too. Stop pretending this started today.',
+            'Gestern Nacht brannte auch Licht in der Küche. Tu nicht so, als hätte das heute angefangen.',
+          ],
+          [
+            'You saw it too? I took the bulb out this morning. It’s here in my drawer.',
+            'Du hast es auch gesehen? Ich hab die Birne heute Morgen rausgedreht. Sie liegt hier in meiner Schublade.',
+          ],
+          { evidence: 'photo' },
+        ],
+        [
+          'spare',
+          'trust',
+          [
+            'Two keys were cut. Can you keep the spare with you?',
+            'Zwei Schlüssel wurden gefertigt. Kannst du den Ersatzschlüssel bei dir behalten?',
+          ],
+          [
+            'I’m holding it. It’s warm. There’s a little crescent where a nail pressed into my palm.',
+            'Ich halte ihn fest. Er ist warm. In meiner Handfläche ist ein kleiner Halbmond von einem Fingernagel.',
+          ],
+          { evidence: 'imprint' },
+        ],
+        [
+          'withhold',
+          'defiance',
+          [
+            'I’ve got the register. I’m keeping the name to myself.',
+            'Ich hab das Schlüsselbuch. Den Namen behalte ich für mich.',
+          ],
+          [
+            'Good. The child keeps asking me to read that line aloud.',
+            'Gut. Das Kind bittet mich immer wieder, die Zeile vorzulesen.',
+          ],
+          { evidence: 'key' },
         ],
       ],
       { delay: 3800 },

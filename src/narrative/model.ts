@@ -13,6 +13,7 @@ export type Choice = Effects & {
   body: Pair
   next: string
   when?: Condition
+  evidence?: import('../investigation/catalog').Clue
   silent?: boolean
 }
 export type ApplicationEvent =

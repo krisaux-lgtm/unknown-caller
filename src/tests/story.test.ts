@@ -92,10 +92,10 @@ describe('story integrity', () => {
       memo.set(key, count)
       return count
     }
-    const paths = visit(initial)
+    const paths = visit({ story: initial.story, minute: initial.minute })
     expect([...book.messages.keys()].filter((id) => !reached.has(id))).toEqual([])
-    expect(paths).toBe(289224)
-    expect(book.nodes.size).toBe(70)
+    expect(paths).toBe(673326)
+    expect(book.nodes.size).toBe(74)
   }, 30000)
 })
 const desktop = transition(initial, { type: 'start' })
@@ -194,7 +194,22 @@ it.each([0, 1, 2])('restores every delivery and decision on route %i', (index) =
       if (s.story.pending) {
         elapsed += s.story.pending.ms
         s = due(s)
-      } else s = reply(s, options(s.story)[index].id)
+      } else {
+        if (s.story.node === 'sound') {
+          s = transition(s, { type: 'collect', id: 'train' })
+          s = transition(s, { type: 'collect', id: 'booking' })
+          s = transition(s, { type: 'solve', id: 'reservation', answer: 'day' })
+        }
+        if (s.story.node === 'record') {
+          s = transition(s, { type: 'solve', id: 'wallet', answer: '620832' })
+          s = transition(s, { type: 'solve', id: 'extract', answer: 'issued' })
+          s = transition(s, { type: 'collect', id: 'call' })
+          s = transition(s, { type: 'solve', id: 'timeline', answer: 'incoming' })
+        }
+        const next = reply(s, options(s.story)[index].id)
+        expect(next).not.toBe(s)
+        s = next
+      }
     }
     expect(s.story.variables[(['trust', 'suspicion', 'defiance'] as const)[index]]).toBe(10)
     expect(s.story.flags).toContain(['stay', 'connect', 'cut'][index])

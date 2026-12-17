@@ -1,9 +1,23 @@
+import { locked } from '../investigation/engine'
+import { documentFor, clue, type Clue } from '../investigation/catalog'
 import { storyDate } from '../localization/text'
 import { children, files, isFolder, resolve, type Folder, type Disk } from './files'
 import { formatTime, type Translate } from '../localization/text'
 
-const commands = ['help', 'clear', 'ls', 'cd', 'pwd', 'cat', 'whoami', 'date', 'status', 'exit']
-type Result = { output?: string; cwd?: Folder; action?: 'exit' | 'clear' }
+const commands = [
+  'help',
+  'inspect',
+  'clear',
+  'ls',
+  'cd',
+  'pwd',
+  'cat',
+  'whoami',
+  'date',
+  'status',
+  'exit',
+]
+type Result = { collect?: Clue; output?: string; cwd?: Folder; action?: 'exit' | 'clear' }
 
 export function execute(
   input: string,
@@ -17,7 +31,7 @@ export function execute(
   let arg = match[2] || ''
   if (!commands.includes(cmd))
     return { output: t('Unknown command. Try help.', 'Unbekannter Befehl. Versuche help.') }
-  if (arg && !['ls', 'cd', 'cat'].includes(cmd))
+  if (arg && !['ls', 'cd', 'cat', 'inspect'].includes(cmd))
     return { output: t('Unexpected argument', 'Unerwartetes Argument') + ': ' + arg }
   if (/^["']/.test(arg)) {
     if (arg.length < 2 || arg.at(-1) !== arg[0])
@@ -34,8 +48,8 @@ export function execute(
           commands.join('  ') +
           '\n' +
           t(
-            'ls [path]   cd [folder]   cat "file name"   ↑ ↓ history',
-            'ls [Pfad]   cd [Ordner]   cat "Dateiname"   ↑ ↓ Verlauf',
+            'ls [path]   cd [folder]   cat "file name"   ↑ ↓ history\ninspect /Documents/Keycard.txt   save metadata to Notes',
+            'ls [Pfad]   cd [Ordner]   cat "Dateiname"   ↑ ↓ Verlauf\ninspect /Documents/Keycard.txt   Metadaten in Notizen sichern',
           ),
       }
     case 'date':
@@ -73,6 +87,23 @@ export function execute(
     }
   if (isFolder(target)) return { output: t('Is a directory', 'Ist ein Verzeichnis') }
   const file = files[target]
+  if (locked(state, target))
+    return { output: t('Locked · open in Text Viewer', 'Gesperrt · in der Textanzeige öffnen') }
+  if (cmd === 'inspect') {
+    const doc = documentFor(target)
+    const collect = target === 'Keycard.txt' ? 'imprint' : doc?.clue
+    return {
+      collect,
+      output: [
+        target,
+        file.size,
+        file.date,
+        collect
+          ? t(...clue(collect).body) + ' · ' + t('Saved to Notes', 'In Notizen gesichert')
+          : '',
+      ].join('  '),
+    }
+  }
   return {
     output:
       file.kind === 'document'

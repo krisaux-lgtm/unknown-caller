@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 — Investigation & Puzzle Systems
+
+- Added Notes, seven bilingual clippings, five puzzle records and two investigation pauses across four Chapter 1 sequences.
+- Added a protected key register, selectable entries, archive recovery, file annotations and the simulated inspect command.
+- Added four replies and four clerk reactions while retaining the 11 decisions, chapter timing and midnight checkpoint.
+- Added schema 4 migration, build-time data checks, compact touch playthroughs and investigation recovery tests.
+
 ## 0.3.0 — Dialogue & Decision Engine
 
 - Added Chapter 1, The Message, with 11 decisions, bilingual callbacks, a night desk guest copy and a midnight preview checkpoint.

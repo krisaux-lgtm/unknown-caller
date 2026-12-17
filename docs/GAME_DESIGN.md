@@ -6,9 +6,16 @@ Alex’s ordinary Friday evening starts with Mira’s railway plans, Leo’s lak
 
 A child has called from a cabin that should be empty. A spoon catching in a cup brings back a childhood detail. A receipt arrives for a call that has yet to happen. At midnight, the conversation reaches a checkpoint. Preserve the uncertainty about who is speaking and what ECHO signifies.
 
-The player can cooperate, demand independent details, mislead the clerk, refuse or change tactics. The choices change the clerk’s account, disclosures and later replies. Silence creates a pause without sending a message. The guest copy is optional reading. No route requires a puzzle, a particular file or a response within a time limit.
+The player can cooperate, demand independent details, mislead the clerk, refuse or change tactics. The choices change the clerk’s account, disclosures and later replies. Silence creates a pause without sending a message. Two existing questions hold the conversation while Alex checks the records. No reply has a real-time deadline. Original replies remain available after investigation.
 
-The three representative routes contain 48–51 chat entries including player responses. Scheduled pauses and typing take about 4:02–4:25 with immediate answers. Allowing 6–15 seconds at each choice plus optional reading gives an estimated 5–8 minutes. This is a pacing estimate pending human playtesting.
+1. Compare Mira’s Saturday plans against the locker tag in the reservation. The day of issue conflicts with the expected arrival.
+2. Open Alex’s travel wallet using the booking and departure details. Identify the handover among the cutting, release and mailing entries. The guest’s name appears without a signature.
+3. Compare the incoming kitchen call on the guest copy with the first key release. The one-minute inversion makes the clerk’s story harder to dismiss without explaining who was inside.
+4. Ask how the caller entered, withhold the name or use Leo’s image or the printer stamp for other approaches. A reply still changes the same bounded variables and later disclosures.
+
+The key register records issuance, not proof of physical arrival. It can coexist with a blank signature, an empty kitchen and the clerk’s changing ledger. The booking predates the clerk’s later update about Mira. Leo’s annotation elaborates on his existing email. No original dialogue was corrected or removed.
+
+The three representative routes contain 48–51 chat entries including player responses. Scheduled pauses and typing take about 4:02–4:25 with immediate answers. Allowing roughly 1–3 minutes for choices and 3–5 minutes to inspect and compare records gives an estimated 8–12 minutes. This is a pacing estimate pending human playtesting.
 
 ## Later milestones
 

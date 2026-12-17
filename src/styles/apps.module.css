@@ -807,3 +807,7 @@ button.danger:hover:not(:disabled) {
     }
   }
 }
+@media(max-height:500px){
+ .paper{padding:10px 14px;line-height:1.45;font-size:14px}
+ .paper+.info,.paper+div+.info{display:none}
+}

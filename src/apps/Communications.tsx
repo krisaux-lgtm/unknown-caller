@@ -1,3 +1,6 @@
+import { Collect } from './Notes'
+import { gate } from '../investigation/engine'
+import { documentFor } from '../investigation/catalog'
 import { Fragment, useRef, useLayoutEffect, useEffect, useState } from 'react'
 import {
   contacts as ordinary,
@@ -31,7 +34,7 @@ function Typing({ t }: { t: Translate }) {
     </div>
   )
 }
-export function Messenger({ state, dispatch, frame, t, active }: AppProps) {
+export function Messenger({ state, dispatch, frame, t, active, open }: AppProps) {
   const { story } = state
   const contacts: Contact[] = book.chapter.conversations
     .map((c) => ({
@@ -54,7 +57,7 @@ export function Messenger({ state, dispatch, frame, t, active }: AppProps) {
   const chat = useRef<HTMLDivElement>(null)
   const [following, follow] = useState(true)
   const live = story.node && book.nodes.get(story.node)!.conversation === contact.id
-  const replies = live ? options(story) : []
+  const replies = live ? options(story, state.journal) : []
   const select = (next: string) => {
     follow(true)
     setId(next)
@@ -142,6 +145,11 @@ export function Messenger({ state, dispatch, frame, t, active }: AppProps) {
             <Empty>{t('No messages yet', 'Noch keine Nachrichten')}</Empty>
           )}
         </div>
+        {contact.id === 'mira' && (
+          <div className={s.replies}>
+            <Collect {...{ state, t, dispatch, open }} id="train" />
+          </div>
+        )}
         {!following && (
           <button className={s.jump} onClick={() => follow(true)}>
             ↓ {t('Latest messages', 'Neueste Nachrichten')}
@@ -162,7 +170,14 @@ export function Messenger({ state, dispatch, frame, t, active }: AppProps) {
               aria-label={t('Reply', 'Antworten')}
               aria-live="polite"
             >
-              {replies.length ? (
+              {gate(story, state.journal) ? (
+                <button data-investigate="" onClick={() => open('notes')}>
+                  {story.node === 'sound'
+                    ? t('Notes · Check the booking', 'Notizen · Buchung prüfen')
+                    : t('Notes · Compare desk records', 'Notizen · Belege vergleichen')}{' '}
+                  <Mark name="open" size={14} />
+                </button>
+              ) : replies.length ? (
                 replies.map((c) => (
                   <button
                     key={c.id}
@@ -245,11 +260,17 @@ export function Mail({ state, dispatch, t, frame, open }: AppProps) {
           </b>{' '}
           <small>&lt;{letter.address}&gt;</small>
           <p>{t(...letter.body)}</p>
+          {letter.id === 'booking' && <Collect {...{ state, t, dispatch, open }} id="booking" />}
           {attachment && (
             <button
               className={s.attachment}
-              disabled={!available(state, attachment)}
-              onClick={() => open(files[attachment].kind, attachment)}
+              disabled={!available(state, attachment) && !documentFor(attachment)?.archive}
+              onClick={() =>
+                open(
+                  files[attachment].kind,
+                  (available(state, attachment) ? '' : 'archive:') + attachment,
+                )
+              }
             >
               <Icon app={files[attachment].kind} size={34} />
               <span>
@@ -257,7 +278,9 @@ export function Mail({ state, dispatch, t, frame, open }: AppProps) {
                 <small>
                   {available(state, attachment)
                     ? files[attachment].size
-                    : t('File unavailable', 'Datei nicht verfügbar')}
+                    : documentFor(attachment)?.archive
+                      ? t('Open archive copy', 'Archivkopie öffnen')
+                      : t('File unavailable', 'Datei nicht verfügbar')}
                 </small>
               </span>
               <Mark name="open" size={16} />

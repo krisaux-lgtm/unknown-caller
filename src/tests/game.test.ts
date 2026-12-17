@@ -31,7 +31,7 @@ describe('save format', () => {
     expect(load(access)).toEqual({ state: initial, writable: true })
     const state = transition(initial, { type: 'start' })
     expect(save(state, access)).toBe(true)
-    expect(JSON.parse(values.get(key)!)).toEqual({ ...state, version: 3 })
+    expect(JSON.parse(values.get(key)!)).toEqual({ ...state, version: 4 })
     expect(load(access).state).toEqual(state)
   })
   it.each([
