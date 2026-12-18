@@ -40,7 +40,10 @@ export function Desktop({ state, dispatch, persistent }: Props) {
   const badges: Partial<Record<App, number>> = {
     messenger:
       Number(unread.includes('unknown')) + contacts.filter((c) => unread.includes(c.id)).length,
-    mail: Number(unread.includes('slip')) + letters.filter((c) => unread.includes(c.id)).length,
+    mail:
+      unread.filter((id) => id.startsWith('night.')).length +
+      Number(unread.includes('slip')) +
+      letters.filter((c) => unread.includes(c.id)).length,
   }
   useLayoutEffect(() => {
     const el = areaRef.current!
@@ -86,7 +89,7 @@ export function Desktop({ state, dispatch, persistent }: Props) {
     setMenu(undefined)
     send({ type: 'open', app, target, area })
   }
-  const node = state.story.node
+  const node = state.story.run ? null : state.story.node
   const [alert, setAlert] = useState<string>()
   const lastNode = useRef<string | null>(null)
   useEffect(() => {
@@ -206,6 +209,7 @@ export function Desktop({ state, dispatch, persistent }: Props) {
           const frame = stack[index]
           return (
             <Window
+              night={app === 'messenger' && state.story.run?.steps.some((x) => x.id === 'staffed')}
               key={app}
               {...{ frame, area, send, t, index }}
               active={active === app && visible}

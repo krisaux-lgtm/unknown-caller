@@ -53,6 +53,7 @@ export type Chapter = {
 export type Scheduled = { id: string; phase: 'pause' | 'typing'; ms: number }
 export type Entry = { id: string; conversation: string; minute: number; day: number; mine: boolean }
 export type Story = {
+  run?: import('./night/model').Run
   chapter: string
   scene: string
   node: string | null

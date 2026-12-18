@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0 — Full Story Implementation · release candidate
+
+- Continued the original midnight handoff through four more chapters in English and German.
+- Added a second active conversation, recoverable attachments, comparisons, a controlled trial and optional independent corroboration.
+- Added four deterministic conclusions with review, reload and a preference-preserving new game.
+- Migrated saves to schema 5. Added prefix replay checks and six full production browser routes.
+
 ## 0.4.0 — Investigation & Puzzle Systems
 
 - Added Notes, seven bilingual clippings, five puzzle records and two investigation pauses across four Chapter 1 sequences.

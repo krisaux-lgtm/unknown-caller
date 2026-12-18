@@ -6,6 +6,8 @@ import type { Notice } from './messages'
 export type Locale = 'en' | 'de'
 export type GameEvent =
   | import('../investigation/engine').InvestigationEvent
+  | import('../narrative/night/model').Turn
+  | { type: 'newGame' }
   | Action
   | { type: 'suspend'; event: Scheduled; ms: number }
   | { type: 'start' }

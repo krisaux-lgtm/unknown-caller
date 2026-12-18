@@ -807,7 +807,52 @@ button.danger:hover:not(:disabled) {
     }
   }
 }
-@media(max-height:500px){
- .paper{padding:10px 14px;line-height:1.45;font-size:14px}
- .paper+.info,.paper+div+.info{display:none}
+@media (max-height: 500px) {
+  .paper {
+    padding: 10px 14px;
+    line-height: 1.45;
+    font-size: 14px;
+  }
+  .paper + .info,
+  .paper + div + .info {
+    display: none;
+  }
+}
+.chat > div[data-mine] {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pane > section {
+  max-height: 44%;
+  overflow: auto;
+  flex: none;
+}
+.pane > section:has(h2) {
+  max-height: 75%;
+}
+.letter > section {
+  margin: 14px 0;
+}
+.finish button {
+  border-radius: 16px;
+  background: #185064;
+  color: #cefcff;
+  padding: 8px 16px;
+}
+.chat [data-source-line]:focus {
+  outline: 2px solid #ffdaaa;
+}
+@media (max-height: 500px) {
+  .letter:has([data-live]) {
+    padding: 10px 14px;
+  }
+  .letter:has([data-live]) h2 {
+    font-size: 17px;
+    margin: 4px 0;
+  }
+  .letter:has([data-live]) p {
+    margin: 6px 0;
+    padding-top: 6px;
+    line-height: 1.45;
+  }
 }

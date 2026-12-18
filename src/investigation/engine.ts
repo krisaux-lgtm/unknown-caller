@@ -1,3 +1,4 @@
+import { timeline } from '../narrative/night/runtime'
 import {
   clue,
   documentFor,
@@ -54,6 +55,7 @@ export const gate = (story: Story, j: Journal) =>
 export const ready = (j: Journal, p: Puzzle) =>
   (!p.previous || done(j, p.previous)) && p.needs.every((id) => has(j, id))
 export function objective({ story, journal: j }: GameState) {
+  if (story.checkpoint) return
   if (!done(j, 'reservation')) return puzzle('reservation')
   if (!done(j, 'wallet')) return puzzle('wallet')
   if (!done(j, 'timeline') && (story.receipt || !has(j, 'key'))) return puzzle('timeline')
@@ -146,6 +148,7 @@ export function validJournal(j: Journal, s: Story) {
     )
       return false
   const stamps = new Set(s.log.map((m) => m.day * 1440 + m.minute))
+  for (const row of timeline({ story: s, journal: j })) stamps.add(row.day * 1440 + row.minute)
   stamps.add(s.start)
   return (
     puzzles.every((p) => !p.collect || done(j, p.id) === has(j, p.collect)) &&

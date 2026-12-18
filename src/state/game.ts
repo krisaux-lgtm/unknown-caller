@@ -1,3 +1,4 @@
+import { turn, timeline, target, position } from '../narrative/night/runtime'
 import { empty, investigate, recordReply, type Journal } from '../investigation/engine'
 import { begin, book, step } from '../narrative/engine'
 import type { Story } from '../narrative/model'
@@ -41,6 +42,38 @@ export const initial: GameState = {
 
 export function transition(state: GameState, event: GameEvent): GameState {
   switch (event.type) {
+    case 'newGame': {
+      if (state.screen !== 'desktop' || !timeline(state).at(-1)?.ending) return state
+      const { locale, wallpaper, motion, volume, flashing } = state
+      return { ...initial, locale, wallpaper, motion, volume, flashing }
+    }
+    case 'turn': {
+      if (state.screen !== 'desktop') return state
+      const run = turn(state, event)
+      if (!run) return state
+      const story = { ...state.story, run }
+      if (run.steps === state.story.run?.steps) return { ...state, story }
+      const row = timeline({ story, journal: state.journal }).at(-1)!
+      const result = { ...state, story: { ...story, ...position(row) }, minute: row.minute }
+      if (row.place === 'notes') return result
+      const id = target(row),
+        source = row.place === 'mail' ? 'mail' : 'messenger'
+      const notice: Notice = {
+        id: source + '.' + id,
+        source,
+        action: source,
+        target: id,
+        minute: row.minute,
+        read: false,
+        title: row.title ?? (id === 'mira' ? ['Mira', 'Mira'] : ['UNKNOWN', 'UNKNOWN']),
+        body: row.body,
+      }
+      return {
+        ...result,
+        unread: [...new Set([...state.unread, id])],
+        history: [notice, ...state.history.filter((n) => n.id !== notice.id)],
+      }
+    }
     case 'write':
     case 'star':
     case 'hint':

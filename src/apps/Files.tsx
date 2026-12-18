@@ -1,5 +1,6 @@
 import { Collect, Password, Help } from './Notes'
 import { locked, done } from '../investigation/engine'
+import { delivered } from '../narrative/night/records'
 import { clue, documentFor, puzzle } from '../investigation/catalog'
 import n from '../styles/notes.module.css'
 import { useEffect, useState, useRef, useLayoutEffect } from 'react'
@@ -335,9 +336,10 @@ export function Viewer(props: AppProps) {
   }, [frame.revision])
   const doc = id && documentFor(id)
   const archive =
-    doc?.archive &&
-    frame.target === 'archive:' + id &&
-    (doc.archive !== 'slip' || state.story.receipt)
+    (id && frame.target === 'archive:' + id && delivered(state.story.run, id)) ||
+    (doc?.archive &&
+      frame.target === 'archive:' + id &&
+      (doc.archive !== 'slip' || state.story.receipt))
   if (!id || (index < 0 && !archive))
     return (
       <Empty>

@@ -14,6 +14,7 @@ import { names, type Translate } from '../localization/text'
 import s from '../styles/desktop.module.css'
 
 type Props = {
+  night?: boolean
   frame: Frame
   area: Size
   index: number
@@ -23,17 +24,22 @@ type Props = {
   children: ReactNode
 }
 const edges: Edge[] = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw']
-export function Window({ frame, area, index, active, send, t, children }: Props) {
+export function Window({ night, frame, area, index, active, send, t, children }: Props) {
   const { app, maximized, minimized } = frame
   const ref = useRef<HTMLDivElement>(null)
   const last = useRef<HTMLElement | null>(null)
-  const drag = useRef<{ x: number; y: number; edge: Edge; id: number; rect: Rect; next?: Rect } | null>(
-    null,
-  )
+  const drag = useRef<{
+    x: number
+    y: number
+    edge: Edge
+    id: number
+    rect: Rect
+    next?: Rect
+  } | null>(null)
   // Keep pointer updates local to the moving frame. Commit one command at release.
   const [preview, setPreview] = useState<Rect>()
   const rect = preview ? fit(preview, area) : geometry(frame, area)
-  const title = t(...names[app])
+  const title = night ? t('Night Desk', 'Nachtdienst') : t(...names[app])
   useLayoutEffect(() => {
     const root = ref.current
     if (!active || !root || root.contains(document.activeElement)) return
@@ -45,7 +51,8 @@ export function Window({ frame, area, index, active, send, t, children }: Props)
     ;(restore || root).focus({ preventScroll: true })
   }, [active, frame.revision])
   function begin(e: PointerEvent, edge: Edge) {
-    if (maximized || e.button !== 0 || !e.isPrimary || (e.target as Element).closest('button')) return
+    if (maximized || e.button !== 0 || !e.isPrimary || (e.target as Element).closest('button'))
+      return
     e.currentTarget.setPointerCapture(e.pointerId)
     drag.current = { x: e.clientX, y: e.clientY, id: e.pointerId, rect, edge }
   }
@@ -87,7 +94,11 @@ export function Window({ frame, area, index, active, send, t, children }: Props)
         e.preventDefault()
         const dx = e.key === 'ArrowLeft' ? -24 : e.key === 'ArrowRight' ? 24 : 0
         const dy = e.key === 'ArrowUp' ? -24 : e.key === 'ArrowDown' ? 24 : 0
-        send({ type: 'position', app, rect: adjust(rect, area, e.shiftKey ? 'se' : 'move', dx, dy) })
+        send({
+          type: 'position',
+          app,
+          rect: adjust(rect, area, e.shiftKey ? 'se' : 'move', dx, dy),
+        })
       }}
     >
       <div
@@ -100,7 +111,10 @@ export function Window({ frame, area, index, active, send, t, children }: Props)
         <Icon app={app} size={21} />
         <b>{title}</b>
         <div data-controls="">
-          <button title={t('Minimize', 'Minimieren')} onClick={() => send({ type: 'minimize', app })}>
+          <button
+            title={t('Minimize', 'Minimieren')}
+            onClick={() => send({ type: 'minimize', app })}
+          >
             <Mark name="minimize" />
           </button>
           <button
@@ -117,7 +131,12 @@ export function Window({ frame, area, index, active, send, t, children }: Props)
       <div className={s.content}>{children}</div>
       {!maximized &&
         edges.map((edge) => (
-          <div key={edge} className={s.edge} data-edge={edge} onPointerDown={(e) => begin(e, edge)} />
+          <div
+            key={edge}
+            className={s.edge}
+            data-edge={edge}
+            onPointerDown={(e) => begin(e, edge)}
+          />
         ))}
     </div>
   )

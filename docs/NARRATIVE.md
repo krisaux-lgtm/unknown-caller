@@ -18,7 +18,7 @@ line('line', 'knock', ['Was that you?', 'Warst du das?'], 'wait', {
 
 This example needs existing destinations named `wait` and `confide`. Delay and typing are separate phases in milliseconds. Use zero typing for an immediate delivery after the delay. The default typing time uses English length in either locale so changing language never changes pacing. Clock advances are whole fictional minutes.
 
-- Give each node one exit mode. Use `next` with optional ordered branches, a nonempty `choices` array with at least one unconditional reply, or `complete: { checkpoint: 'message.end' }`. Chapter 1 stops at the checkpoint. The types reserve a next chapter ID and ending predicates. There is no subsequent chapter or ending evaluator.
+- Give each node one exit mode. Use `next` with optional ordered branches, a nonempty `choices` array with at least one unconditional reply, or `complete: { checkpoint: 'message.end' }`. Chapter 1 stops at the checkpoint. The types reserve a next chapter ID and ending predicates. Continue from that immutable prefix through the registry in night/runtime.ts.
 - On delivery, apply effects, advance time, stamp the message and select the first matching branch or the fallback. Conditions test flag presence or a variable threshold. Variables start at zero and clamp to 0–10. Flags accumulate once per key. A choice carries its own ID, localized body, effects, optional visibility condition and destination. Silent actions enter decision history without creating outgoing bubbles.
 - The chapter helper `ask` expands each row into a reply and a distinct incoming answer with the suffix `.answer`. Its third field is Alex’s text and its fourth is UNKNOWN’s answer. The tone sets a flag named after the reply and adjusts trust, suspicion or defiance. Challenging a claim also records information. Cooperation reduces threat and resistance increases it. Mixed routes use the same rules as consistent approaches.
 - Incoming messages normally replace the latest alert for their thread. Set `notify: false` for a quiet unread message. An application event can deliver the guest copy or request opening an app with an optional target. Prefer a player-initiated notification action to stealing focus.
@@ -31,3 +31,9 @@ Use the optional `evidence` field on a choice or the final options object of an 
 ## Development only
 
 Boot `npm run dev` with `?fast` for 20× scheduling. In the console use `window.nexusStory.inspect()` for a detached snapshot, visible replies and current branch data. `step()` advances one pending phase. `choose('help')` submits a visible response through the reducer. `reset()` asks for confirmation before removing local progress. Use a disposable development origin for simulations. Production strips the console API and timing override.
+
+## Chapters 2–5 · spoilers
+
+Each script in src/narrative/night receives the Chapter 1 flags through old and continuation decisions through did. Do not query the translated transcript. Use a for a control, say for a sent line, miss for recoverable feedback and a tuple for each localization. Destinations are global within the registry. Answer IDs are resolved in the current scene. Keep shared control IDs out of branch conditions. Use outgoing only for an authored automatic outgoing line. Consult [continuity](CONTINUITY.md) before changing any ID or edge.
+
+A terminal scene has one ending ID and no controls. Put a readable aftermath before it. Every other scene needs a successful exit. Only designated preview returns may loop. Update the validator’s routing set whenever a decision changes future availability.

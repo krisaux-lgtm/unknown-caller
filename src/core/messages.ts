@@ -1,7 +1,7 @@
 import type { App, Pair } from '../localization/text'
 import type { FileId } from './files'
 
-type Message = { day?: number; minute: number; mine?: boolean; body: Pair }
+type Message = { source?: string; day?: number; minute: number; mine?: boolean; body: Pair }
 export type Contact = {
   id: string
   name: string

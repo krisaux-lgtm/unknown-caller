@@ -1,3 +1,4 @@
+import { Night } from './Night'
 import { Mark } from '../os/Icon'
 import { useState, useLayoutEffect, useRef } from 'react'
 import {
@@ -141,7 +142,7 @@ export function Notes(props: AppProps) {
   const pane = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     if (pane.current) pane.current.scrollTop = 0
-  }, [frame.revision, p?.id])
+  }, [frame.revision, p?.id, state.story.run?.steps.length])
   const results = j.entries.filter((e) => {
     const c = clue(e.id)
     return (
@@ -160,90 +161,97 @@ export function Notes(props: AppProps) {
   )
   return (
     <div className={s.book} ref={pane}>
-      <section className={s.focus}>
-        <div className={s.row}>
-          <small>{t('NORTH SHORE  /  PRIVATE', 'NORDUFER  /  PRIVAT')}</small>
-          {chat}
-        </div>
-        {p && (
-          <>
-            <h2>{t(...p.title)}</h2>
-            {p.id === 'wallet' ? (
-              <>
-                <p>{t(...p.question)}</p>
-                <button data-wallet="" onClick={() => open('mail', 'booking')}>
-                  {t('Open the protected key register', 'Geschütztes Schlüsselbuch öffnen')}{' '}
-                  <Mark name="open" size={13} />
-                </button>
-              </>
-            ) : p.id === 'timeline' && !state.story.receipt ? (
-              <>
-                <p>
-                  {t(
-                    'Keep the register for comparison.',
-                    'Sichere das Schlüsselbuch zum Vergleich.',
-                  )}
-                </p>
-                <Sources {...props} p={p} />
-              </>
-            ) : (
-              <>
-                <p>
-                  {p.id === 'reservation' && !ready(j, p)
-                    ? t(
-                        'Compare the booking in Mail with our travel plans.',
-                        'Vergleiche die Buchung in E-Mail mit unseren Reiseplänen.',
-                      )
-                    : t(...p.question)}
-                </p>
-                {!ready(j, p) ? (
-                  <>
-                    <small>
-                      {t('Save the missing records to Notes', 'Fehlende Belege in Notizen sichern')}
-                    </small>
-                    <Sources {...props} p={p} />
-                  </>
-                ) : (
-                  <div className={s.row}>
-                    {Object.entries(p.answers!).map(([answer, label]) => (
-                      <button
-                        key={answer}
-                        data-answer={answer}
-                        onClick={() => dispatch({ type: 'solve', id: p.id, answer })}
-                      >
-                        {t(...label)}
-                      </button>
-                    ))}
-                  </div>
-                )}
-                {!!j.progress[p.id]?.attempts && (
-                  <p key={j.progress[p.id]?.attempts} role="alert">
+      {state.story.run ? (
+        <Night props={props} view="notes" />
+      ) : (
+        <section className={s.focus}>
+          <div className={s.row}>
+            <small>{t('NORTH SHORE  /  PRIVATE', 'NORDUFER  /  PRIVAT')}</small>
+            {chat}
+          </div>
+          {p && (
+            <>
+              <h2>{t(...p.title)}</h2>
+              {p.id === 'wallet' ? (
+                <>
+                  <p>{t(...p.question)}</p>
+                  <button data-wallet="" onClick={() => open('mail', 'booking')}>
+                    {t('Open the protected key register', 'Geschütztes Schlüsselbuch öffnen')}{' '}
+                    <Mark name="open" size={13} />
+                  </button>
+                </>
+              ) : p.id === 'timeline' && !state.story.receipt ? (
+                <>
+                  <p>
                     {t(
-                      'That doesn’t fit both records. Compare them again.',
-                      'Das passt nicht zu beiden Belegen. Vergleiche sie noch einmal.',
+                      'Keep the register for comparison.',
+                      'Sichere das Schlüsselbuch zum Vergleich.',
                     )}
                   </p>
-                )}
-              </>
-            )}
-            {(p.id !== 'timeline' || state.story.receipt) && <Help {...props} p={p} />}
-          </>
-        )}
-        {puzzles
-          .filter((x) => done(j, x.id) && x.gate)
-          .map((x) => (
-            <p className={s.result} key={x.id} data-result={x.id}>
-              ✓ {t(...x.result)}
-            </p>
-          ))}
-        {dialogue && (
-          <>
-            <h2>{t(...dialogue.title)}</h2>
-            <p>{t(...dialogue.question)}</p>
-            <Help {...props} p={dialogue} />
-          </>
-        )}
-      </section>
+                  <Sources {...props} p={p} />
+                </>
+              ) : (
+                <>
+                  <p>
+                    {p.id === 'reservation' && !ready(j, p)
+                      ? t(
+                          'Compare the booking in Mail with our travel plans.',
+                          'Vergleiche die Buchung in E-Mail mit unseren Reiseplänen.',
+                        )
+                      : t(...p.question)}
+                  </p>
+                  {!ready(j, p) ? (
+                    <>
+                      <small>
+                        {t(
+                          'Save the missing records to Notes',
+                          'Fehlende Belege in Notizen sichern',
+                        )}
+                      </small>
+                      <Sources {...props} p={p} />
+                    </>
+                  ) : (
+                    <div className={s.row}>
+                      {Object.entries(p.answers!).map(([answer, label]) => (
+                        <button
+                          key={answer}
+                          data-answer={answer}
+                          onClick={() => dispatch({ type: 'solve', id: p.id, answer })}
+                        >
+                          {t(...label)}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {!!j.progress[p.id]?.attempts && (
+                    <p key={j.progress[p.id]?.attempts} role="alert">
+                      {t(
+                        'That doesn’t fit both records. Compare them again.',
+                        'Das passt nicht zu beiden Belegen. Vergleiche sie noch einmal.',
+                      )}
+                    </p>
+                  )}
+                </>
+              )}
+              {(p.id !== 'timeline' || state.story.receipt) && <Help {...props} p={p} />}
+            </>
+          )}
+          {puzzles
+            .filter((x) => done(j, x.id) && x.gate)
+            .map((x) => (
+              <p className={s.result} key={x.id} data-result={x.id}>
+                ✓ {t(...x.result)}
+              </p>
+            ))}
+          {dialogue && (
+            <>
+              <h2>{t(...dialogue.title)}</h2>
+              <p>{t(...dialogue.question)}</p>
+              <Help {...props} p={dialogue} />
+            </>
+          )}
+        </section>
+      )}
       <div className={s.row}>
         <input
           type="search"
