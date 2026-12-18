@@ -1,3 +1,6 @@
+import { Night } from './Night'
+import { timeline, mail, target } from '../narrative/night/runtime'
+import { delivered } from '../narrative/night/records'
 import { Collect } from './Notes'
 import { gate } from '../investigation/engine'
 import { documentFor } from '../investigation/catalog'
@@ -34,7 +37,9 @@ function Typing({ t }: { t: Translate }) {
     </div>
   )
 }
-export function Messenger({ state, dispatch, frame, t, active, open }: AppProps) {
+export function Messenger(props: AppProps) {
+  const { state, dispatch, frame, t, active, open } = props
+  const rows = timeline(state)
   const { story } = state
   const contacts: Contact[] = book.chapter.conversations
     .map((c) => ({
@@ -50,8 +55,22 @@ export function Messenger({ state, dispatch, frame, t, active, open }: AppProps)
         .map((m) => ({ ...m, body: book.messages.get(m.id)!.body })),
     }))
     .filter((c) => c.history.length)
-  contacts.push(...ordinary.map((c) => (c.typing && story.node ? { ...c, typing: false } : c)))
-  const [id, setId] = useState(frame.target || contacts[0].id)
+  contacts.push(...ordinary.map((c) => ({ ...c, typing: c.typing && !story.node })))
+  for (const c of contacts) {
+    c.history = [...c.history]
+    for (const [i, row] of rows.entries()) {
+      if (row.place !== c.id) continue
+      c.online = !rows.at(-1)?.ending
+      const { body, minute, day } = row
+      if (!row.ending) c.history.push({ body, minute, day, source: row.id })
+      const reply = row.answers.find((x) => x.id === rows[i + 1]?.via)
+      if (row.outgoing) c.history.push({ body: row.outgoing, minute, day, mine: true })
+      if (reply?.sent) c.history.push({ body: reply.label, minute, day, mine: true })
+    }
+  }
+  const [id, setId] = useState(
+    frame.target?.split('#')[0] || (rows.at(-1)?.place === 'mira' ? 'mira' : contacts[0].id),
+  )
   const [all, setAll] = useState(false)
   const contact = contacts.find((c) => c.id === id) ?? contacts[0]
   const chat = useRef<HTMLDivElement>(null)
@@ -63,7 +82,11 @@ export function Messenger({ state, dispatch, frame, t, active, open }: AppProps)
     setId(next)
   }
   useLayoutEffect(() => {
-    if (frame.target) select(frame.target)
+    if (frame.target) {
+      const [thread, source] = frame.target.split('#')
+      setId(thread)
+      follow(!source)
+    }
   }, [frame.revision])
   useLayoutEffect(() => {
     const el = chat.current!
@@ -80,6 +103,18 @@ export function Messenger({ state, dispatch, frame, t, active, open }: AppProps)
     if (active && following && state.unread.includes(contact.id))
       dispatch({ type: 'read', id: contact.id })
   }, [active, following, contact.id, state.unread])
+  useLayoutEffect(() => {
+    const source = frame.target?.split('#')[1]
+    if (!source || following || frame.target?.split('#')[0] !== contact.id) return
+    const el = chat.current
+    const item = Array.from(el?.querySelectorAll<HTMLElement>('[data-source-line]') ?? []).find(
+      (x) => x.dataset.sourceLine === source,
+    )
+    if (el && item) {
+      el.scrollTop += item.getBoundingClientRect().top - el.getBoundingClientRect().top - 10
+      item.focus({ preventScroll: true })
+    }
+  }, [frame.revision, contact.id, following])
   const status = (online: boolean) => (online ? 'Online' : 'Offline')
   return (
     <div className={s.split}>
@@ -134,7 +169,11 @@ export function Messenger({ state, dispatch, frame, t, active, open }: AppProps)
               {(!i || m.day !== contact.history[i - 1].day) && (
                 <small>{storyDate(state.locale, m.day ?? 0)}</small>
               )}
-              <div data-mine={!!m.mine}>
+              <div
+                data-mine={!!m.mine}
+                data-source-line={m.source}
+                tabIndex={m.source ? -1 : undefined}
+              >
                 {t(...m.body)}
                 <time>{formatTime(m.minute)}</time>
               </div>
@@ -145,7 +184,7 @@ export function Messenger({ state, dispatch, frame, t, active, open }: AppProps)
             <Empty>{t('No messages yet', 'Noch keine Nachrichten')}</Empty>
           )}
         </div>
-        {contact.id === 'mira' && (
+        {contact.id === 'mira' && !story.run && (
           <div className={s.replies}>
             <Collect {...{ state, t, dispatch, open }} id="train" />
           </div>
@@ -155,13 +194,20 @@ export function Messenger({ state, dispatch, frame, t, active, open }: AppProps)
             ↓ {t('Latest messages', 'Neueste Nachrichten')}
           </button>
         )}
-        {live &&
+        {story.run && following && <Night key={rows.length} props={props} view={contact.id} />}
+        {!story.run &&
+          live &&
           following &&
           (story.checkpoint ? (
             <footer className={s.finish} data-complete="" aria-live="polite">
               <small>{t('Chapter 1 complete', 'Kapitel 1 abgeschlossen')}</small>
               <strong>{t(...book.chapter.title)}</strong>
-              <span>{t('End of preview', 'Ende der Vorschau')}</span>
+              <button
+                data-turn="continue"
+                onClick={() => dispatch({ type: 'turn', id: 'continue', at: 0 })}
+              >
+                {t('Continue', 'Weiter')} →
+              </button>
             </footer>
           ) : (
             <div
@@ -204,12 +250,16 @@ export function Messenger({ state, dispatch, frame, t, active, open }: AppProps)
   )
 }
 
-export function Mail({ state, dispatch, t, frame, open }: AppProps) {
-  const letters = state.story.receipt ? [slip(state.story.receipt.minute), ...inbox] : inbox
+export function Mail(props: AppProps) {
+  const { state, dispatch, t, frame, open } = props
+  const rows = timeline(state)
+  const letters = state.story.receipt
+    ? [...mail(rows), slip(state.story.receipt.minute), ...inbox]
+    : inbox
   const [id, setId] = useState(frame.target || letters[0].id)
   const letter = letters.find((m) => m.id === id) ?? letters[0]
   const { box, attachment } = letter
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (frame.target) setId(frame.target)
   }, [frame.revision])
   useEffect(() => {
@@ -251,20 +301,46 @@ export function Mail({ state, dispatch, t, frame, open }: AppProps) {
         </aside>
         <article className={s.letter} key={letter.id}>
           <small>
-            {storyDate(state.locale, letter.id === 'slip' ? state.story.receipt!.day : 0)} ·{' '}
-            {formatTime(letter.minute)}
+            {storyDate(
+              state.locale,
+              letter.id === 'slip'
+                ? state.story.receipt!.day
+                : (rows.find((r) => target(r) === letter.id)?.day ?? 0),
+            )}{' '}
+            · {formatTime(letter.minute)}
           </small>
           <h2>{t(...letter.title)}</h2>
           <b>
             {box === 'inbox' ? t('From', 'Von') : t('To', 'An')} · {letter.name}
           </b>{' '}
           <small>&lt;{letter.address}&gt;</small>
+          {letter.id === 'night.envelope' && (
+            <svg
+              width="86"
+              height="76"
+              viewBox="0 0 86 76"
+              role="img"
+              aria-label={t('Tooth sketch', 'Zahnzeichnung')}
+            >
+              <rect width="86" height="76" fill="#efe4c7" />
+              <path
+                d="M43 16 C10 -1 16 28 24 36 L20 61 L27 63 Q39 24 45 38 L55 62 L63 60 L57 36 C72 7 50 9 43 16 M41 19 Q31 15 27 19 M19 65 l9 0 M54 64 l11 -2"
+                stroke="#324756"
+                fill="none"
+                strokeWidth="2"
+              />
+            </svg>
+          )}
           <p>{t(...letter.body)}</p>
           {letter.id === 'booking' && <Collect {...{ state, t, dispatch, open }} id="booking" />}
           {attachment && (
             <button
               className={s.attachment}
-              disabled={!available(state, attachment) && !documentFor(attachment)?.archive}
+              disabled={
+                !available(state, attachment) &&
+                !documentFor(attachment)?.archive &&
+                !delivered(state.story.run, attachment)
+              }
               onClick={() =>
                 open(
                   files[attachment].kind,
@@ -278,7 +354,7 @@ export function Mail({ state, dispatch, t, frame, open }: AppProps) {
                 <small>
                   {available(state, attachment)
                     ? files[attachment].size
-                    : documentFor(attachment)?.archive
+                    : documentFor(attachment)?.archive || delivered(state.story.run, attachment)
                       ? t('Open archive copy', 'Archivkopie öffnen')
                       : t('File unavailable', 'Datei nicht verfügbar')}
                 </small>
@@ -286,6 +362,7 @@ export function Mail({ state, dispatch, t, frame, open }: AppProps) {
               <Mark name="open" size={16} />
             </button>
           )}
+          {state.story.run && <Night props={props} view={letter.id} />}
         </article>
       </div>
     </>

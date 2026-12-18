@@ -41,9 +41,11 @@ export function Shell({ state, dispatch, persistent }: Props) {
           </header>
           <section>
             <svg className={s.wave} width="120" height="36" aria-hidden="true">
-              {[3, 5, 11, 6, 16, 30, 12, 23, 8, 4, 10, 19, 34, 13, 22, 10, 6, 13, 7, 3].map((h, i) => (
-                <rect key={i} x={i * 6} y={18 - h / 2} width="3" height={h} />
-              ))}
+              {[3, 5, 11, 6, 16, 30, 12, 23, 8, 4, 10, 19, 34, 13, 22, 10, 6, 13, 7, 3].map(
+                (h, i) => (
+                  <rect key={i} x={i * 6} y={18 - h / 2} width="3" height={h} />
+                ),
+              )}
             </svg>
             <h1>
               Unknown
@@ -67,7 +69,7 @@ export function Shell({ state, dispatch, persistent }: Props) {
         state={state}
         persistent={persistent}
         dispatch={(event) => {
-          if (event.type === 'reset') setSession(session + 1)
+          if (event.type === 'reset' || event.type === 'newGame') setSession(session + 1)
           dispatch(event)
         }}
       />

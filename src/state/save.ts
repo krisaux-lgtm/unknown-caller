@@ -1,3 +1,5 @@
+import { timeline, validRun, target, prefix } from '../narrative/night/runtime'
+import { archive, delivered } from '../narrative/night/records'
 import { migrateJournal, validJournal } from '../investigation/engine'
 import { begin, restore } from '../narrative/engine'
 import { initial, type GameState } from './game'
@@ -29,19 +31,22 @@ function decode(data: GameState & { version: number }): GameState | undefined {
   const { screen, locale } = data
   if (data.version === 1) return { ...initial, screen, locale, wallpaper: 'lookout' }
   const { motion, flashing, wallpaper, volume, trash, erased, history, unread } = data
+  const run = data.story?.run
+  if (run !== undefined && data.version !== 5) return
   const story =
     data.version === 2
       ? begin(data.minute)
-      : data.version === 3 || data.version === 4
+      : [3, 4, 5].includes(data.version)
         ? restore(
-            data.story,
-            data.minute,
-            data.version === 4 ? data.journal : migrateJournal(data.story),
+            run === undefined ? data.story : prefix(data.story),
+            run === undefined ? data.minute : data.story.log.at(-1)!.minute,
+            data.version >= 4 ? data.journal : migrateJournal(data.story),
           )
         : undefined
   if (
     !story ||
-    (data.version === 4 && !validJournal(data.journal, story)) ||
+    (run !== undefined && !validRun(data, data.minute)) ||
+    (data.version >= 4 && !validJournal(data.journal, data.story)) ||
     typeof motion !== 'boolean' ||
     typeof flashing !== 'boolean' ||
     !minute(data.minute) ||
@@ -53,12 +58,16 @@ function decode(data: GameState & { version: number }): GameState | undefined {
     !Array.isArray(erased) ||
     !unique([...trash, ...erased]) ||
     ![...trash, ...erased].every(
-      (id) => fileIds.includes(id) && (id !== 'ECHO-17.txt' || story.receipt),
+      (id) =>
+        fileIds.includes(id) &&
+        (!Object.hasOwn(archive, id) || delivered(run, id)) &&
+        (id !== 'ECHO-17.txt' || story.receipt),
     ) ||
     !Array.isArray(unread) ||
     !unique(unread) ||
     !unread.every(
       (id) =>
+        (run && timeline(data).some((r) => r.place === 'mail' && target(r) === id)) ||
         (id === 'unknown' && story.log.length) ||
         (id === 'slip' && story.receipt) ||
         [...contacts, ...letters].some((x) => x.id === id),
@@ -69,8 +78,8 @@ function decode(data: GameState & { version: number }): GameState | undefined {
   )
     return
   return {
-    journal: data.version === 4 ? data.journal : migrateJournal(story),
-    story,
+    journal: data.version >= 4 ? data.journal : migrateJournal(story),
+    story: run ? data.story : story,
     screen,
     locale,
     motion,
@@ -102,7 +111,7 @@ export function load(access = browser) {
   return { state, writable }
 }
 
-const encode = (state: GameState) => JSON.stringify({ ...state, version: 4 })
+const encode = (state: GameState) => JSON.stringify({ ...state, version: 5 })
 export function save(state: GameState, access = browser) {
   try {
     access().setItem(key, encode(state))

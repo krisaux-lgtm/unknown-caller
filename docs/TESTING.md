@@ -7,7 +7,7 @@ Use Node 24. Run `npm ci` and install Chromium with `npx playwright install chro
 1. Run `npm test` for the event reducer, storage and migration, file and terminal services and window geometry.
 2. Run `npm run package` for strict TypeScript checking, a relative Vite production build and ZIP creation. Repeat before browser tests whenever source changes.
 3. Run `npm run e2e`. Playwright starts Vite preview on loopback port 4173. The archive test serves ZIP entries under a nested URL and fails on missing requests. The touch drag test uses Chromium's DevTools Protocol.
-4. Run `unzip -t unknown-caller-0.4.0.zip` and `unzip -Z1 unknown-caller-0.4.0.zip`. Confirm root `index.html`. Inspect the script and stylesheet paths with `unzip -p unknown-caller-0.4.0.zip index.html`.
+4. Run `unzip -t unknown-caller-0.5.0.zip` and `unzip -Z1 unknown-caller-0.5.0.zip`. Confirm root `index.html`. Inspect the script and stylesheet paths with `unzip -p unknown-caller-0.5.0.zip index.html`.
 5. Inspect the screenshots under `test-results/`. Set `SCREENSHOTS` to an absolute output directory to keep the viewport captures outside the Playwright report. Captures include all apps at 1280 × 720 and desktop and Messenger at 1920 × 1080, 1024 × 768, 1180 × 820, 640 × 360 and 375 × 667.
 
 ## Chapter coverage
@@ -16,7 +16,7 @@ Run `npm run e2e -- --workers=1` on resource-constrained systems. Playwright use
 
 The graph test counts 673,326 complete decision sequences. It memoizes equivalent futures at choices using the node, clock, number of decisions and every flag or variable consulted downstream. All 74 incoming IDs and 40 reply IDs must be visited. Any stranded path, cycle, unreachable ID, incorrect decision count, timestamp or checkpoint fails verification. A separate test saves and loads every phase of three routes while removing the guest copy and using its archive. The graph traversal makes every evidence option available to enumerate the structural paths. Separate reducer and browser tests exercise actual clue conditions. This coverage combines deterministic simulation with real Chromium automation. Human reading time and subjective tension need separate testing.
 
-## Investigation checks
+## Historical v0.4 investigation checks
 
 The original 44 Vitest cases and 22 Chromium cases remain. Schema assertions now expect version 4 and reserve 5 for unsupported data. Story counts include the four new exchanges. The routes perform the required investigations and explicitly reselect the guest copy when Mail retained the booking. Run the entire suite after packaging. The prebuild step also runs the investigation tests in isolation.
 
@@ -31,8 +31,8 @@ The two additional browser routes use the production bundle and controlled clock
 - Start from a disposable save in each language. Without a walkthrough, find the first notification, switch conversations and explain why the night clerk got in touch.
 - Try giving the train time, claiming to be alone and saying nothing. Compare what the clerk volunteers. Change tactics midway. Confirm earlier decisions still matter.
 - Time an unhurried run with and without reading the guest copy. Note any delay that feels like a stalled app. Check the German phrasing aloud.
-- Reload during typing, hide the tab, lock and return. Review older messages while another arrives. Verify the newest-message control, final day change, offline status and preview checkpoint.
-- Reopen a completed save, cancel reset once, then confirm and verify a clean boot. Check migration with disposable saves from all three previous builds.
+- Reload during typing, hide the tab, lock and return. Review older messages while another arrives. Verify the newest-message control, final day change, midnight handoff and Continue action.
+- Reopen a completed save, cancel reset once, then confirm and verify a clean boot. Check migration with disposable saves from all four previous builds.
 
 ## Compatibility checks
 
@@ -51,3 +51,9 @@ The [Pages workflow](../.github/workflows/pages.yml) runs after pushes to `main`
 3. The verification job opens [the public testing URL](https://krisaux-lgtm.github.io/unknown-caller/) in a fresh Chromium context. It compares the HTML digest with the tested build, checks the source revision, reads the boot version from the rendered game and boots to 23:47. It retries while the CDN updates.
 
 Inspect [workflow runs](https://github.com/krisaux-lgtm/unknown-caller/actions/workflows/pages.yml) for build, deployment and verification results. If a service interruption occurs, use **Run workflow** on the latest `main`. To verify an existing deployment locally, build the matching revision, install Chromium and run `node scripts/verify-pages.mjs`. For rollback, revert the affected change on `main` through normal review. The same workflow will build and publish the reverted version.
+
+## Full story · spoilers
+
+Run the standard commands above. Prebuild includes investigation, Chapter 1 and night tests. The continuation checker traverses routing states per chapter using scene, chapter and the decisions that affect later edges, holding the initial evidence context fixed. It checks both extremes of optional evidence. Intentional preview returns are checked separately from forward edges. Wording variants, optional evidence combinations, deletion and histories are sampled. No global Cartesian path count is claimed.
+
+The schema 3 fixture was serialized by the original reducer and save function at 36043b6, taking the second available reply at each pause. Route E loads that snapshot. Routes A–D and F start at boot. Browser tests use ordinary UI actions, a controlled clock and production assets. For a real timer run use NATURAL=1 npm run e2e -- --workers=1 -g 'Full B'. This still answers automatically. Keep SCREENSHOTS outside the repository. Separate the spoilers subfolder before sharing. Human testers should receive only [this sheet](PLAYTEST.md).

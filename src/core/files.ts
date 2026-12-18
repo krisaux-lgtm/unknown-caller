@@ -1,3 +1,4 @@
+import { archive, delivered } from '../narrative/night/records'
 import { register } from '../investigation/catalog'
 import type { Story } from '../narrative/model'
 import { duplicate } from '../narrative/desk'
@@ -93,6 +94,7 @@ export type FileInfo = Info &
     | { kind: 'document'; body: (t: Translate) => string }
   )
 export const files = {
+  ...archive,
   'Keycard.txt': {
     kind: 'document',
     folder: '/Documents',
@@ -179,11 +181,12 @@ export type FileId = keyof typeof files
 export const fileIds = Object.keys(files) as FileId[]
 export type Disk = {
   journal?: import('../investigation/engine').Journal
-  story?: Pick<Story, 'receipt' | 'day'>
+  story?: Pick<Story, 'receipt' | 'day' | 'run'>
   trash: FileId[]
   erased: FileId[]
 }
 export const available = (disk: Disk, id: FileId) =>
+  (!Object.hasOwn(archive, id) || delivered(disk.story?.run, id)) &&
   (id !== 'ECHO-17.txt' || !!disk.story?.receipt) &&
   !disk.trash.includes(id) &&
   !disk.erased.includes(id)

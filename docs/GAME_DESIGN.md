@@ -17,10 +17,10 @@ The key register records issuance, not proof of physical arrival. It can coexist
 
 The three representative routes contain 48–51 chat entries including player responses. Scheduled pauses and typing take about 4:02–4:25 with immediate answers. Allowing roughly 1–3 minutes for choices and 3–5 minutes to inspect and compare records gives an estimated 8–12 minutes. This is a pacing estimate pending human playtesting.
 
-## Later milestones
+## The rest of the night
 
 The intended 25–40 minute experience begins with an unidentified contact at 23:47. The player investigates conflicting records inside NEXUS OS. Choices should visibly affect what the contact reveals and how much control the player retains.
 
-Planned chapters are THE MESSAGE, UNAUTHORIZED ACCESS, FORGOTTEN FILES, PROJECT ECHO and DISCONNECT. Potential conclusions are ESCAPED, TRAPPED, THE TRUTH and SYSTEM FAILURE. Later chapters and endings require separate approval.
+The chapters are THE MESSAGE, UNAUTHORIZED ACCESS, FORGOTTEN FILES, PROJECT ECHO and DISCONNECT. The conclusions are ESCAPED, TRAPPED, THE TRUTH and SYSTEM FAILURE. The remaining verbs are restrict, reconstruct, test and release. An explicit action supplies the reading pause at each handoff. No new timers run behind a puzzle. A typical sampled path has about 2,300–2,700 words including record labels and selected actions. The 25–40 minute target assumes deliberate reading, time for comparisons and app navigation. Fast readers may finish earlier. See [blind test sheet](PLAYTEST.md) and [author notes with spoilers](CONTINUITY.md).
 
 Keep desktop and touch interactions usable in browser embeds. Keep the fiction inside the game. Future Web Audio must start from a user gesture and respect volume settings. Plan reduced flashing and motion options before introducing horror effects.

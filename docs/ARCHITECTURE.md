@@ -39,3 +39,11 @@ See [investigation authoring](INVESTIGATION.md). Schema 4 adds the journal to th
 ## Artwork
 
 `lookout.webp` is the project's original procedural v0.1.0 landscape. `lake.webp` is an original landscape generated for this milestone with OpenAI image generation and encoded locally as WebP. The game ships local copies. The NEXUS mark, waveform, app art and controls are project-specific inline SVGs. No third-party icon packs, hosted fonts or runtime generation services are used.
+
+## Schema 5 and continuity
+
+Keep the Chapter 1 log, flags, choices and last incoming node intact. The optional story.run starts with an explicit Continue at grown. Its ordered steps store a destination and the selected answer ID. The step count rejects stale turns. The final row is the only actionable scene. Story chapter, scene, day, minute and checkpoint are checked projections. Current hint level and wrong selection are scoped to that scene. Checkpoints in the history are recoverable from the rows even after moving on.
+
+Loading validates the original prefix at its last stamp with the original engine, then replays every continuation edge against the journal and prior decisions. Versions 3 and 4 have no continuation. Preserve their existing migration rules, including legacyChoices. Never synthesize archived discoveries. An invalid edge, unavailable attachment or conflicting projection fails closed. Existing storage protections and single-tab advice still apply.
+
+Messenger, Notes, Mail and the disk render the same run. A weak cache keyed by immutable steps also checks story and journal identity. Later deliveries are player-paced. A link opens the target only on demand. New Game is available at a completed ending and remounts the workspace with the five preferences retained. Reset save still replaces the entire profile.

@@ -28,3 +28,9 @@ The pure engine accepts collect, star, write, hint and solve events. The reducer
 Schema 1 and 2 retain the existing migrations. Schema 3 replays its transcript and reconstructs the clerk’s claim if delivered. A legacy choice count protects decisions already made from new gate checks. Outstanding pauses still require investigation. Earlier gates already passed are never replayed, though an outstanding timeline comparison needs the reservation deduction. Completed chapters stay complete. Records remain explorable, but revisiting a past reply requires a confirmed reset. Invalid snapshots and blocked storage use the existing protected in-memory behavior.
 
 Run `npm test` and `npm run package`. The prebuild investigation suite checks catalog references, dependencies, translations, recovery, solutions and gate reachability. Validation treats all graph edges as possible and rejects a mandatory dependency if a route could bypass its delivery. Browser coverage verifies authored answers and UI navigation. Read both language versions for semantic correctness.
+
+## Subsequent records · spoilers
+
+The new deductions use the same journal for existing evidence and the continuation prefix for new pins, selections and progress. Source IDs live in night/records.ts. Each gated file has one delivery scene and a read-only Mail route. Register both before exposing a file. The disk, Terminal and archive viewer test actual delivery. Pinning records the selected source in the session history in Notes. The historical table uses seconds relative to pickup. Current message stamps use fictional minutes.
+
+Wrong answers remain in the comparison with up to three requested hints. Source pages stay in the session log. Matching the margin early avoids a second comparison. See [author notes](CONTINUITY.md) for conditional support and the independent archive.
