@@ -18,6 +18,7 @@ export type GameState = Readonly<
     volume: number
     motion: boolean
     flashing: boolean
+    fastDialogue: boolean
     unread: string[]
     history: Notice[]
   }
@@ -34,6 +35,7 @@ export const initial: GameState = {
   volume: 65,
   motion: false,
   flashing: false,
+  fastDialogue: false,
   trash: [],
   erased: [],
   unread: ['mira', 'photo', 'leo', 'walk'],
@@ -44,22 +46,26 @@ export function transition(state: GameState, event: GameEvent): GameState {
   switch (event.type) {
     case 'newGame': {
       if (state.screen !== 'desktop' || !timeline(state).at(-1)?.ending) return state
-      const { locale, wallpaper, motion, volume, flashing } = state
-      return { ...initial, locale, wallpaper, motion, volume, flashing }
+      const { locale, wallpaper, motion, volume, flashing, fastDialogue } = state
+      return { ...initial, locale, wallpaper, motion, volume, flashing, fastDialogue }
     }
+    case 'pinSource':
+    case 'selectEvent':
+    case 'nightDue':
+    case 'nightSuspend':
     case 'turn': {
       if (state.screen !== 'desktop') return state
       const run = turn(state, event)
       if (!run) return state
       const story = { ...state.story, run }
-      if (run.steps === state.story.run?.steps) return { ...state, story }
+      if (run.steps.length === (state.story.run?.steps.length ?? 0)) return { ...state, story }
       const row = timeline({ story, journal: state.journal }).at(-1)!
       const result = { ...state, story: { ...story, ...position(row) }, minute: row.minute }
       if (row.place === 'notes') return result
       const id = target(row),
         source = row.place === 'mail' ? 'mail' : 'messenger'
       const notice: Notice = {
-        id: source + '.' + id,
+        id: (source === 'messenger' ? 'chat' : source) + '.' + id,
         source,
         action: source,
         target: id,
@@ -71,7 +77,7 @@ export function transition(state: GameState, event: GameEvent): GameState {
       return {
         ...result,
         unread: [...new Set([...state.unread, id])],
-        history: [notice, ...state.history.filter((n) => n.id !== notice.id)],
+        history: [notice, ...state.history.filter((n) => n.id !== notice.id && n.id !== 'messenger.' + id)],
       }
     }
     case 'write':

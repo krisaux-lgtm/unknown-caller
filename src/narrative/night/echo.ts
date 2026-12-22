@@ -1,13 +1,5 @@
 import { a, say, miss, scene, join, fragment, type Context, type Script, type Pair } from './model'
 import { strip, index } from './records'
-export const original: Pair = [
-  'SOURCE · Sunday · old call\nMum → desk “Thank you for staying with my little one.”\nMum → child “You can leave the cup. I’ll wash it in the morning.”\nChair / click / breath / end',
-  'QUELLE · Sonntag · alter Anruf\nMama → Empfang „Danke, dass Sie bei meinem Kind geblieben sind.“\nMama → Kind „Lass die Tasse ruhig stehen. Ich spül sie morgen.“\nStuhl / Klick / Atem / Ende',
-]
-export const revision: Pair = [
-  'R8 · night staff training · 17 OCT 22:10\nInterrupted call drill. If staff close before child release, reopen and supply a waiting adult.\nAdded prompt · locate grown guest using current booking.',
-  'R8 · Schulung Nachtdienst · 17. OKT 22:10\nÜbung für Gesprächsabbrüche. Legt der Empfang vor dem Kind auf, wieder öffnen und eine erwachsene Begleitung einsetzen.\nZusatz · erwachsenen Gast über aktuelle Buchung suchen.',
-]
 const packet: Pair = [
   'TO morning@northshore.test · independent morning desk\n17-B / R8 · +09 K ↓ / +11 D HOLD\nRequest separate retention of original and revision history. No names, speech, chats or private notes.',
   'AN morning@northshore.test · unabhängiger Frühdienst\n17-B / R8 · +09 K ↓ / +11 D HOLD\nOriginal und Änderungen getrennt aufbewahren. Ohne Namen, Gesprächsinhalte, Chats und private Notizen.',
@@ -42,20 +34,22 @@ export function echo({ old: o, did: d }: Context): Script {
             ]
           : ['Exercise 17 · guest correction', 'Übung 17 · Gastkorrektur'],
       ),
-      [a('source', 'Open original', 'Original öffnen', 'source')],
+      [a('source', 'Check source provenance', 'Herkunft der Belege prüfen', 'source')],
       { title: ['Project Echo · staff correction', 'Projekt Echo · Dienstkorrektur'] },
     ),
-    source: scene('notes', original, [
-      a('revise', 'Turn to revision', 'Zur Überarbeitung', 'revision'),
-    ]),
-    revision: scene('notes', revision, [
-      a('current', 'Overlay tonight’s booking', 'Heutige Buchung einblenden', 'import'),
-    ]),
+    source: scene('notes', [
+      'The original is a read-only extract from the historic call. Its timestamp belongs to the call, not to this export.',
+      'Das Original ist ein schreibgeschützter Auszug aus dem alten Anruf. Sein Zeitstempel gehört zum Anruf, nicht zum Export.',
+    ], [a('revise', 'Check the revision header', 'Kopf der Schulungsfassung prüfen', 'revision')]),
+    revision: scene('notes', [
+      'The archive keeps revision R8 under the same exercise number. The current output has its own record.',
+      'Im Archiv liegt R8 unter derselben Übungsnummer. Für die aktuelle Ausgabe gibt es einen eigenen Beleg.',
+    ], [a('current', 'Trace the current import', 'Aktuellen Import zurückverfolgen', 'import')]),
     import: scene(
       'notes',
       [
-        'CURRENT · Friday import → Saturday session\n23:40 guest and booking match · old call assigned to kitchen. Yellow lamp = circuit assigned. Window light cannot confirm occupancy.\n23:41 provisional key issue on match · Alex · no signed collection\n23:42 register copy mailed separately\n00:00 wake marked complete from old receipt · release pending',
-        'AKTUELL · Import am Freitag → Sitzung am Samstag\n23:40 Gast und Buchung stimmen überein · alter Anruf der Küche zugeordnet. Gelbe Lampe = Leitung zugeteilt. Fensterlicht belegt keine Anwesenheit.\n23:41 vorläufige Schlüsselausgabe beim Abgleich · Alex · Abholung nicht quittiert\n23:42 Schlüsselbuch separat verschickt\n00:00 Weckruf laut altem Beleg erledigt · Leitung noch offen',
+        'CURRENT IMPORT · Fri 17 Oct → Sat 18 Oct 2025\n23:40 wake-up request copied to booking 62/17\n23:41 provisional key issue / Alex / no signature\n23:42 register copy queued\n00:00 wake marked complete from old receipt / release pending',
+        'AKTUELLER IMPORT · Fr., 17. Okt. → Sa., 18. Okt. 2025\n23:40 Weckauftrag in Buchung 62/17 übernommen\n23:41 vorläufige Schlüsselausgabe / Alex / keine Unterschrift\n23:42 Kopie des Schlüsselbuchs zum Versand vorgemerkt\n00:00 Weckruf laut altem Beleg erledigt / Leitung noch offen',
       ],
       [a('role', 'Inspect contact role', 'Kontaktrolle prüfen', 'role')],
       { advance: 1 },
@@ -64,8 +58,8 @@ export function echo({ old: o, did: d }: Context): Script {
       'notes',
       join(
         [
-          'EXERCISE 17 · current guest correction\nThis desktop → adult guest role · Alex\nContact from Saturday booking + prior operator attempts → new kitchen request for grown Alex.\nGuest field under Operator',
-          'ÜBUNG 17 · laufende Gastkorrektur\nDieser Desktop → erwachsene Gastrolle · Alex\nKontakt aus Samstagsbuchung + frühere Vermittlungsversuche → neue Küchenfrage nach dem großen Alex.\nGastfeld unter Vermittlung',
+          'EXERCISE 17 · current guest correction\nThis desktop → adult guest role · Alex\nContact loaded from Saturday booking. Operator field attached.\nGuest field under Operator',
+          'ÜBUNG 17 · laufende Gastkorrektur\nDieser Desktop → erwachsene Gastrolle · Alex\nKontakt aus der Samstagsbuchung geladen. Feld der Vermittlung angehängt.\nGastfeld unter Vermittlung',
         ],
         fragment(d),
       ),
@@ -82,8 +76,8 @@ export function echo({ old: o, did: d }: Context): Script {
                 'Das mit dem Wecken kam zurück. Jetzt ist mein Mikro aus.',
               ]
             : [
-                'Sunday fits the old tape. I’ve muted the mic.',
-                'Sonntag passt zum alten Band. Mein Mikro ist jetzt aus.',
+                'The date on the tape makes sense now. I’ve muted the mic.',
+                'Jetzt ergibt das Datum auf dem Band Sinn. Mein Mikro ist aus.',
               ],
         [
           'Only the field you pick goes into the exercise. Or we can use my old test.',
@@ -120,12 +114,14 @@ export function echo({ old: o, did: d }: Context): Script {
     result: scene(
       'notes',
       join(
-        d('guessNew')
+        d('past')
+          ? ['Saved R4 trial. No new entry written.', 'Gespeicherter R4-Versuch. Kein neuer Eintrag.']
+          : d('guessNew')
           ? ['Prediction confirmed.', 'Vermutung bestätigt.']
           : ['Only training changed.', 'Nur die Schulung hat sich geändert.'],
         [
-          'BEFORE                 AFTER\nSource · end      → end\nTraining K · —   → +02',
-          'VORHER                 NACHHER\nQuelle · Ende     → Ende\nSchulung K · — → +02',
+          'ORIGINAL · recording ends at +14 in both copies\nTRAINING K · additional turn 2 seconds after test input',
+          'ORIGINAL · Aufnahme endet in beiden Kopien bei +14\nSCHULUNG K · zusätzlicher Beitrag 2 Sekunden nach Testeingabe',
         ],
         marker,
         o('silence')
@@ -145,40 +141,26 @@ export function echo({ old: o, did: d }: Context): Script {
     ),
     classify: scene(
       'notes',
-      join(original, revision, [
-        'Tonight · R8 output asks for grown Alex.\nThanks / request — where did they originate?',
-        'Heute Nacht · Ausgabe R8 fragt nach dem großen Alex.\nDank / Bitte — woher stammen sie?',
-      ]),
       [
-        miss(
-          'both',
-          'Both historic',
-          'Beide historisch',
-          'The source ends at the desk breath.',
-          'Die Quelle endet beim Atem am Empfang.',
-        ),
-        a(
-          'split',
-          'Historic thanks / reconstructed request',
-          'Alter Dank / rekonstruierte Bitte',
-          'motive',
-        ),
-        miss(
-          'swapped',
-          'Reconstructed thanks / historic request',
-          'Rekonstruierter Dank / alte Bitte',
-          'Mum’s first line is already in the source.',
-          'Mamas erster Satz steht schon in der Quelle.',
-        ),
+        'Which two lines are on the original call? Also flag the record that connects the wrong channels.',
+        'Welche zwei Sätze stammen aus dem Originalanruf? Markiere außerdem den Beleg mit der falschen Leitungszuordnung.',
+      ],
+      [
+        miss('both', 'Mum’s thanks and the request for adult Alex', 'Mamas Dank und die Bitte um Alex als erwachsene Person',
+          'Check whether the old call contains a request for the adult guest.',
+          'Prüf, ob im alten Anruf nach dem erwachsenen Gast gefragt wird.'),
+        a('split', 'Mum’s thanks and the reminder about the cup',
+          'Mamas Dank und die Bemerkung über die Tasse', 'motive'),
+        miss('swapped', 'The reminder about the cup and the request for adult Alex',
+          'Die Bemerkung über die Tasse und die Bitte um Alex als erwachsene Person',
+          'Compare the first spoken turn with what the exercise generates.',
+          'Vergleiche den ersten gesprochenen Satz mit dem, was die Übung erzeugt.'),
       ],
       {
         hints: [
-          ['Compare the two versions.', 'Vergleiche beide Fassungen.'],
-          ['Find the last sound on the original.', 'Finde den letzten Ton im Original.'],
-          [
-            'Thanks precedes the click. Only R8 generates the request.',
-            'Der Dank kommt vor dem Klick. Nur R8 erzeugt die Bitte.',
-          ],
+          ['Open all three attachments on the staff correction.', 'Öffne die drei Anhänge der Dienstkorrektur.'],
+          ['Compare the spoken lines with R8’s added prompt. Track D and K in the current output.', 'Vergleiche den Wortlaut mit der Ergänzung in R8. Verfolge D und K in der aktuellen Ausgabe.'],
+          ['Mum’s thanks are in the original. R8 generates the request. Output.txt assigns the held D event to K.', 'Mamas Dank steht im Original. R8 erzeugt die Bitte. In Output.txt landet der gehaltene Eintrag D auf K.'],
         ],
       },
     ),
@@ -211,8 +193,8 @@ export function echo({ old: o, did: d }: Context): Script {
                 : 'Hier ist Liv. Diesmal hab ich das Rätsel absichtlich falsch gelöst.',
             ]
           : [
-              'I’m keeping the desk label. It borrows names.',
-              'Ich bleib beim Nachtdienst. Das Ding leiht sich Namen.',
+              'Can we leave my name off the form? I’ve seen what happens when I type it in.',
+              'Lassen wir meinen Namen vom Formular? Ich weiß, was passiert, wenn ich ihn eintippe.',
             ],
         [
           'Every time I tried to clear it I pictured a kid saying hello into a dead phone. So I stayed.',
@@ -229,6 +211,7 @@ export function echo({ old: o, did: d }: Context): Script {
         say('clean', 'Make a clean copy for me.', 'Mach mir eine saubere Kopie.', 'auditRow'),
         say('protect', 'Keep this between us.', 'Das bleibt unter uns.', 'auditRow'),
       ],
+      { hesitation: 1400 },
     ),
     auditRow: scene(
       'unknown',
@@ -301,8 +284,8 @@ export function echo({ old: o, did: d }: Context): Script {
     verify: scene(
       'notes',
       join(strip, index, [
-        '17-B ↔ R8 · attach release pair to current booking.',
-        '17-B ↔ R8 · Leitungsbelege der aktuellen Buchung zuordnen.',
+        '17-B ↔ R8 · link the verified release order to an independent copy of the booking.',
+        '17-B ↔ R8 · die belegte Reihenfolge mit einer unabhängigen Kopie der Buchung verbinden.',
       ]),
       [
         d('quiet')
@@ -369,7 +352,7 @@ export function echo({ old: o, did: d }: Context): Script {
         'Bis der Gast die Übung beendet, muss ich hierbleiben. Solange ich hier sitze, gilt das Kind als verbunden. Soll ich das Auflegen bezeugen?',
       ],
       [
-        say('yesWitness', 'Stay as witness.', 'Bleib als Zeugin.', 'offer'),
+        say('yesWitness', 'Stay and witness the release.', 'Bleib und bestätige das Auflegen.', 'offer'),
         say('noWitness', 'I’ll use the record.', 'Ich nehme den Beleg.', 'offer'),
       ],
     ),

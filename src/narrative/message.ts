@@ -55,7 +55,11 @@ function ask(
   return [
     line(scene, id, body, undefined, { advance: 1, choices, ...extra }),
     ...rows.map(([key, , , answer, extra]) =>
-      line(scene, key + '.answer', answer, next, extra?.silent ? { delay: 6500 } : {}),
+      line(scene, key + '.answer', answer, next, {
+        ...(extra?.silent && { delay: 6500 }),
+        // Retain the original typing window for restored Chapter 1 saves.
+        ...(key === 'stop' && { typing: 3584 }),
+      }),
     ),
   ]
 }
@@ -150,7 +154,7 @@ export const chapter: Chapter = {
         [
           'alone',
           'defiance',
-          ['I’m here alone. Everything’s fine.', 'Ich bin allein in der Hütte. Alles gut.'],
+          ['I’m alone in the cabin. Everything’s fine.', 'Ich bin allein in der Hütte. Alles in Ordnung.'],
           [
             'Then would you mind hanging up the kitchen phone? I need that line back.',
             'Dann leg bitte das Küchentelefon auf. Ich brauche die Leitung.',
@@ -300,8 +304,8 @@ export const chapter: Chapter = {
           'defiance',
           ['Stop quoting that kid.', 'Hör auf, das Kind zu zitieren.'],
           [
-            'All right. I’ll stick to what I can check from here.',
-            'In Ordnung. Ich halte mich an das, was ich hier überprüfen kann.',
+            'All right. I’ll leave those details off the guest copy.',
+            'Okay. Die Einzelheiten lass ich aus der Gästekopie raus.',
           ],
         ],
       ],
@@ -353,8 +357,8 @@ export const chapter: Chapter = {
       'carbon',
       'record',
       [
-        'Two dates on my copy. Tonight and twenty years ago today. It says I made the call. I haven’t even dialled yet.',
-        'Auf meiner Kopie stehen zwei Daten. Heute und heute vor zwanzig Jahren. Angeblich hab ich schon angerufen. Ich hab noch nicht mal gewählt.',
+        'Two dates on my copy. Tonight, and a Sunday twenty years back. It’s filed under your name. Did you actually make either call?',
+        'Auf meiner Kopie stehen zwei Daten: heute und ein Sonntag vor zwanzig Jahren. Beide laufen unter deinem Namen. Hast du einen der Anrufe gemacht?',
       ],
       'paper',
       [
@@ -503,7 +507,7 @@ export const chapter: Chapter = {
           ],
           [
             'Sunday. Last day of the holidays, apparently. It’s Friday here.',
-            'Sonntag. Anscheinend der letzte Ferientag. Hier ist Freitag.',
+            'Die Stimme sagt, es ist Sonntag. Der letzte Ferientag. Hier ist noch Freitag.',
           ],
         ],
         [
@@ -720,7 +724,7 @@ export const chapter: Chapter = {
           ['Pull the plug.', 'Zieh den Stecker.'],
           [
             'It’s out. I’ve got the end of the cord in my hand.',
-            'Ist draußen. Ich hab das Kabelende in der Hand.',
+            'Der Stecker ist raus. Ich hab ihn noch in der Hand.',
           ],
         ],
       ],
@@ -816,7 +820,7 @@ export const chapter: Chapter = {
       'grown',
       [
         '“Could you put me through to the one who grew up?”',
-        '„Und jetzt hätte ich gern den großen Alex. Den, der erwachsen geworden ist.“',
+        '„Können Sie mich mit Alex verbinden? Mit Alex, wenn Alex groß ist.“',
       ],
       undefined,
       { delay: 3300, complete: { checkpoint: 'message.end' } },

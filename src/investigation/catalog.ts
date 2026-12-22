@@ -149,8 +149,8 @@ export const puzzles: Puzzle[] = [
     gate: 'sound',
     title: ['When were we expected?', 'Wann wurden wir erwartet?'],
     question: [
-      'Check the booking against Mira’s plans. Which part of the key tag doesn’t fit?',
-      'Vergleiche die Buchung mit Miras Plänen. Was passt auf der Schlüsselmarke nicht?',
+      'What doesn’t fit with our arrival?',
+      'Was passt bei unserer Anreise nicht zusammen?',
     ],
     answers: {
       locker: ['Locker number', 'Fachnummer'],
@@ -213,13 +213,13 @@ export const puzzles: Puzzle[] = [
     ],
     answers: {
       wake: ['Midnight had passed', 'Mitternacht war vorbei'],
-      incoming: ['Someone had called from inside', 'Jemand hatte von drinnen angerufen'],
+      incoming: ['A call was logged from inside', 'Ein Anruf von drinnen war vermerkt'],
       arrival: ['Our train had left', 'Unser Zug war abgefahren'],
     },
     solutions: ['incoming'],
     result: [
-      '23:40 → 23:41 · Someone called from inside a minute before the first key went out.',
-      '23:40 → 23:41 · Eine Minute vor der ersten Schlüsselausgabe rief jemand von drinnen an.',
+      '23:40 → 23:41 · The desk logged a kitchen call a minute before the first key was issued.',
+      '23:40 → 23:41 · Eine Minute vor der ersten Schlüsselausgabe vermerkt der Empfang einen Anruf aus der Küche.',
     ],
     hints: [
       [

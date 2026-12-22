@@ -7,25 +7,40 @@ import { book, options } from './engine'
 
 export function usePlayback(state: GameState, dispatch: Dispatch<GameEvent>) {
   const task = state.story.pending
+  const continuation = state.story.run?.pending
+  const pending = task ?? continuation
   const freeze = useRef<() => void>(() => {})
   useLayoutEffect(() => {
-    if (!task || state.screen !== 'desktop') return
-    const speed = import.meta.env.DEV && new URLSearchParams(location.search).has('fast') ? 20 : 1
+    if (!pending || state.screen !== 'desktop') return
+    const speed = import.meta.env.DEV && new URLSearchParams(location.search).has('fast') ? 20 : state.fastDialogue ? 2.5 : 1
     let stop: (() => number) | undefined
     function resume() {
-      if (!document.hidden && !stop && task)
+      if (!document.hidden && !stop && pending)
         stop = arm(
           browserClock,
-          task,
-          () => flushSync(() => dispatch({ type: 'due', event: task })),
+          pending,
+          () => {
+            if (document.hidden) {
+              pause()
+              return
+            }
+            flushSync(deliver)
+          },
           speed,
         )
     }
+    function deliver() {
+      if (task) dispatch({ type: 'due', event: task })
+      else if (continuation) dispatch({ type: 'nightDue', event: continuation })
+    }
     function pause() {
-      if (!stop || !task) return
+      if (!stop) return
       const ms = stop()
       stop = undefined
-      flushSync(() => dispatch({ type: 'suspend', event: task, ms }))
+      flushSync(() => {
+        if (task) dispatch({ type: 'suspend', event: task, ms })
+        else if (continuation) dispatch({ type: 'nightSuspend', event: continuation, ms })
+      })
     }
     freeze.current = pause
     const visibility = () => (document.hidden ? pause() : resume())
@@ -40,7 +55,7 @@ export function usePlayback(state: GameState, dispatch: Dispatch<GameEvent>) {
       window.removeEventListener('pagehide', pause)
       window.removeEventListener('pageshow', resume)
     }
-  }, [task, state.screen, dispatch])
+  }, [pending, state.screen, state.fastDialogue, dispatch])
 
   useLayoutEffect(() => {
     if (!import.meta.env.DEV) return
@@ -50,7 +65,10 @@ export function usePlayback(state: GameState, dispatch: Dispatch<GameEvent>) {
       nexusStory: {
         inspect: () =>
           structuredClone({ ...s, options: options(s, state.journal), branches: n && n.branches }),
-        step: () => task && dispatch({ type: 'due', event: task }),
+        step: () => {
+          if (task) dispatch({ type: 'due', event: task })
+          else if (continuation) dispatch({ type: 'nightDue', event: continuation })
+        },
         choose: (id: string) => dispatch({ type: 'reply', id }),
         reset: () => {
           if (confirm('Reset local NEXUS save?')) dispatch({ type: 'reset' })
@@ -60,6 +78,6 @@ export function usePlayback(state: GameState, dispatch: Dispatch<GameEvent>) {
     return () => {
       Reflect.deleteProperty(window, 'nexusStory')
     }
-  }, [state, dispatch, task])
+  }, [state, dispatch, task, continuation])
   return () => freeze.current()
 }

@@ -2,7 +2,13 @@ import { a, say, scene, join, fragment, type Context, type Script, type Pair } f
 import { packet } from './echo'
 import { chapter } from '../message'
 const back = a('back', 'Back to line status', 'Zurück zum Leitungsstatus', 'console')
-const finish = (next: string) => a('finish', 'Close log', 'Protokoll schließen', next)
+const aftermath = {
+  escaped: ['Mira · I can see the clock from our table.', 'Mira · Von unserem Tisch aus seh ich die Uhr.'],
+  trapped: ['23:47 · Your shift is still open.', '23:47 · Deine Schicht läuft weiter.'],
+  truth: ['17-B · Original and amendments filed separately.', '17-B · Original und Änderungen getrennt abgelegt.'],
+  failure: ['Recovery log saved. No operator assigned.', 'Wiederherstellungsprotokoll gespeichert. Keine Vermittlung besetzt.'],
+} satisfies Record<string, Pair>
+
 export function disconnect({ old: o, did: d }: Context): Script {
   const knows = !d('hide') || d('convince')
   const sign = knows && !d('protect') && d('yesWitness')
@@ -60,7 +66,7 @@ export function disconnect({ old: o, did: d }: Context): Script {
       ),
       [
         say('take', 'I can take over now.', 'Ich kann jetzt übernehmen.', 'lastChild'),
-        say('go', 'You can go. Mum’s awake.', 'Du kannst gehen. Mama ist wach.', 'lastChild'),
+        say('go', 'You can go. Leave the cup for Mum.', 'Du kannst gehen. Lass die Tasse für Mama stehen.', 'lastChild'),
         say(
           'wash',
           'Mum washed the cup in the morning.',
@@ -104,7 +110,7 @@ export function disconnect({ old: o, did: d }: Context): Script {
       join(
         status,
         d('yesWitness')
-          ? ['Witness present · night desk', 'Zeugin anwesend · Nachtdienst']
+          ? ['Witness present · night desk', 'Bestätigung vor Ort · Nachtdienst']
           : [
               'No witness · independent maintenance strip available',
               'Ohne Zeugin · unabhängiger Wartungsstreifen verfügbar',
@@ -121,6 +127,10 @@ export function disconnect({ old: o, did: d }: Context): Script {
       join(
         line,
         status,
+        [
+          'Correct the assignment to release the desk privately. Take the shift to release the operator while keeping the exercise running. Send an independent report to make the revision reviewable. Discarding ends both channels and leaves the assignment unresolved.',
+          'Korrigiere die Zuordnung, um den Empfang ohne Bericht freizugeben. Übernimm die Schicht, um den bisherigen Nachtdienst abzulösen. Die Übung läuft dabei weiter. Ein unabhängiger Bericht macht die Änderungen überprüfbar. Beim Verwerfen enden beide Leitungen, ohne dass die Zuordnung geklärt wird.',
+        ],
         d('prepared')
           ? ['Report sealed · unsent', 'Bericht versiegelt · ungesendet']
           : ['No independent report prepared', 'Kein unabhängiger Bericht vorbereitet'],
@@ -178,16 +188,16 @@ export function disconnect({ old: o, did: d }: Context): Script {
       'unknown',
       join(
         [
-          'D · released. The kitchen has no more goodbyes to give.',
-          'D · frei. Aus der Küche kommt kein zweiter Abschied.',
+          'D is free. I’ve put the receiver down. Give me a second.',
+          'D ist frei. Ich hab den Hörer hingelegt. Warte kurz.',
         ],
         [
           'Desk · Six across. “Grebb”. There. Finished.',
           'Empfang · Sechs waagerecht. „Raiher“. So. Fertig.',
         ],
         [
-          'For a whole minute nobody corrects the spelling. The next operator will have only the old file.',
-          'Eine volle Minute lang verbessert niemand die Schreibweise. Der nächste Nachtdienst hat nur die alte Akte.',
+          'Nobody corrects the spelling. Your session is closed. The next shift will still find R8 in the drawer.',
+          'Niemand verbessert das Wort. Deine Sitzung ist beendet. Die nächste Schicht findet R8 noch immer in der Schublade.',
         ],
       ),
       [
@@ -212,11 +222,12 @@ export function disconnect({ old: o, did: d }: Context): Script {
               ]
             : ['Your emergency contact needs coffee.', 'Dein Notfallkontakt braucht Kaffee.'],
         [
-          'There’s a yellow cup in the café window. No rabbit. Shall we get two?',
-          'Im Caféfenster steht eine gelbe Tasse. Ohne Hasen. Nehmen wir zwei?',
+          'There’s a yellow cup in the café window. Want one? I’m getting mine with a handle big enough for three fingers.',
+          'Im Caféfenster steht eine gelbe Tasse. Willst du eine? Ich nehm eine, bei der drei Finger durch den Henkel passen.',
         ],
       ),
-      [finish('escaped')],
+      [say('finish', 'Two cups. I’ll be there.', 'Zwei Tassen. Ich komme.', 'escaped')],
+      { beats: [['Platform three. I’ll wait by the clock.', 'Gleis drei. Ich warte unter der Uhr.']] },
     ),
     terms: scene(
       'mail',
@@ -230,13 +241,14 @@ export function disconnect({ old: o, did: d }: Context): Script {
     staffed: scene(
       'unknown',
       [
-        'Desk · I’m outside. I can see the lights going out along the path one by one. You have the desk now.\nStaff prompt · where should late arrivals leave the key?',
-        'Empfang · Ich bin draußen. Am Weg gehen die Lichter eins nach dem anderen aus. Du hast jetzt den Dienst.\nDienstfrage · Wohin mit dem Schlüssel bei später Ankunft?',
+        'Desk · I’m outside. I can see the café from here. I’d forgotten how close it is.',
+        'Empfang · Ich bin draußen. Von hier seh ich das Café. Ich hatte vergessen, wie nah es ist.',
       ],
       [
         say('box', 'In the red box.', 'In den roten Kasten.', 'nextCall'),
         say('counter', 'Leave it with me.', 'Bei mir abgeben.', 'nextCall'),
       ],
+      { beats: [['Staff prompt · Where should late arrivals leave the key?', 'Dienstfrage · Wohin mit dem Schlüssel bei später Ankunft?']] },
     ),
     nextCall: scene(
       'unknown',
@@ -258,11 +270,11 @@ export function disconnect({ old: o, did: d }: Context): Script {
         ['Operator field carried over', 'Übernommenes Vermittlungsfeld'],
         fragment(d),
         [
-          'You put the receiver against your other ear. You want to hear the door.',
-          'Du hältst den Hörer ans andere Ohr. Du willst die Tür hören.',
+          'The line rings. Your hand goes to the receiver before the new guest’s name comes up.',
+          'Es klingelt. Deine Hand liegt schon auf dem Hörer, bevor der Name des neuen Gastes erscheint.',
         ],
       ),
-      [finish('trapped')],
+      [a('finish', 'File the first call of your shift', 'Ersten Anruf deiner Schicht ablegen', 'trapped')],
       { outgoing: chapter.nodes[0].body },
     ),
     destination: scene(
@@ -299,8 +311,8 @@ export function disconnect({ old: o, did: d }: Context): Script {
       'unknown',
       join(
         [
-          'LOCAL · Child hung up. Adult at desk waited.',
-          'LOKAL · Kind hat aufgelegt. Erwachsene Person am Empfang hat gewartet.',
+          'LOCAL · At +09 the kitchen hung up. At +11 the desk was still holding. R8 put that held line back into the kitchen and supplied new speech. Only the original contains Mum’s thanks.',
+          'LOKAL · Bei +09 legte die Küche auf. Bei +11 hielt der Empfang noch die Leitung. R8 hat die gehaltene Leitung der Küche zugeordnet und neue Sätze ergänzt. Mamas Dank steht schon im Original.',
         ],
         knows
           ? [
@@ -321,7 +333,7 @@ export function disconnect({ old: o, did: d }: Context): Script {
               'Durch den zweiten Platz auf Miras Ausdruck geht ein Knick. Das ist deiner.',
             ],
       ),
-      [finish('truth')],
+      [a('finish', 'Keep the original and the audit receipt', 'Original und Prüfbeleg aufbewahren', 'truth')],
     ),
     conflict: scene(
       'notes',
@@ -366,19 +378,19 @@ export function disconnect({ old: o, did: d }: Context): Script {
         d('take')
           ? ['I can take over now.', 'Ich kann jetzt übernehmen.']
           : d('go')
-            ? ['You can go. Mum’s awake.', 'Du kannst gehen. Mama ist wach.']
+            ? ['You can go. Leave the cup for Mum.', 'Du kannst gehen. Lass die Tasse für Mama stehen.']
             : ['Mum washed the cup in the morning.', 'Mama hat die Tasse morgens gespült.'],
         [
-          'Both copies agree about the chair hitting the radiator. Neither can tell you who is answering the other phone at North Shore.',
-          'Beide Kopien verzeichnen den Stoß des Stuhls gegen die Heizung. Keine verrät dir, wer am Nordufer das andere Telefon abnimmt.',
+          'The chair hits the radiator in both copies. On the second copy the click is gone. From the other phone at North Shore, there’s no busy signal. Just ringing.',
+          'In beiden Kopien stößt der Stuhl gegen die Heizung. In der zweiten fehlt der Klick. Das andere Telefon am Nordufer ist nicht besetzt. Es klingelt weiter.',
         ],
       ),
-      [finish('failure')],
+      [a('finish', 'Save the recovery log', 'Wiederherstellungsprotokoll sichern', 'failure')],
     ),
     ...Object.fromEntries(
       (['escaped', 'trapped', 'truth', 'failure'] as const).map((ending) => [
         ending,
-        scene('unknown', ['Run complete', 'Durchlauf beendet'], [], { ending }),
+        scene('unknown', aftermath[ending], [], { ending }),
       ]),
     ),
   }

@@ -1,5 +1,5 @@
 import { a, say, miss, scene, join, fragment, type Context, type Script, type Pair } from './model'
-import { scan, card, strip, index, transcript } from './records'
+import { scan, card, strip, index } from './records'
 const leads: Record<string, Pair> = {
   minute: [
     'The seal’s intact. The box number opens the archive.',
@@ -54,81 +54,42 @@ export function files({ old: o, did: d, tough, photo, imprint }: Context): Scrip
       'mail',
       strip,
       [
-        a(
-          'pin',
-          'Pin strip and compare staff copy',
-          'Streifen anheften und Dienstkopie vergleichen',
-          'align',
-        ),
+        a('pin', 'Compare the two clocks', 'Zeitachsen vergleichen', 'align'),
       ],
       { title: ['03 / Independent maintenance', '03 / Unabhängige Wartung'], advance: 1 },
     ),
     align: scene(
       'notes',
-      join(transcript, strip, [
-        'Pin sound 00 to a source event.',
-        'Ordne Geräusch 00 einem Ereignis der Quelle zu.',
-      ]),
       [
-        miss(
-          'zero',
-          '+00 · pickup',
-          '+00 · abgehoben',
-          'The tape starts after pickup. Listen for furniture.',
-          'Das Band beginnt nach dem Abheben. Achte auf das Möbelstück.',
-        ),
-        a('knock', '+04 · chair', '+04 · Stuhl', 'release'),
-        miss(
-          'click',
-          '+09 · click',
-          '+09 · Klick',
-          'Click is five seconds into the tape.',
-          'Das Klicken kommt erst nach fünf Sekunden Bandlaufzeit.',
-        ),
+        'The tape counter and the exchange clock start at different points. Select the same event on both records to link the clocks.',
+        'Bandzähler und Vermittlungsuhr beginnen zu verschiedenen Zeiten. Markiere dasselbe Ereignis in beiden Belegen, um die Zeitachsen zu verbinden.',
       ],
+      [a('knock', 'Link selected events', 'Markierte Ereignisse verbinden', 'release')],
       {
         hints: [
-          ['Find a sound in both copies.', 'Suche ein Geräusch in beiden Kopien.'],
-          ['Compare the chair marks.', 'Vergleiche die Stuhlmarken.'],
-          [
-            'The chair anchors tape 00 to strip +04.',
-            'Der Stuhl verbindet Band 00 mit Streifen +04.',
-          ],
+          ['Open the timing transcript and the maintenance strip.', 'Öffne Zeitprotokoll und Wartungsstreifen.'],
+          ['Look for the same physical sound. A circuit symbol is a separate observation.', 'Such in beiden Belegen nach demselben Geräusch. Die Leitungssymbole sind eine eigene Beobachtung.'],
+          ['The chair at tape 00 matches the scrape and knock at +04.', 'Der Stuhl bei Bandzeit 00 passt zum Scharren und Stoß bei +04.'],
         ],
       },
     ),
     release: scene(
       'notes',
-      join(card, strip, [
-        'Tape 05 = +09   /   07 = +11   /   10 = +14\nWhich side was left waiting?',
-        'Band 05 = +09   /   07 = +11   /   10 = +14\nWelche Seite hat gewartet?',
-      ]),
       [
-        miss(
-          'kid',
-          'Kitchen · tape cuts off',
-          'Küche · Band bricht ab',
-          'A tape ending says nothing about a receiver.',
-          'Das Bandende sagt nichts über den Hörer.',
-        ),
-        miss(
-          'neither',
-          'Neither · K ↓ ends both',
-          'Keine · K ↓ beendet beide',
-          'The exchange kept each side separately.',
-          'Die Anlage erfasste beide Seiten getrennt.',
-        ),
-        a('pair', 'Desk · K ↓ +09 before D HOLD +11', 'Empfang · K ↓ +09 vor D HOLD +11', 'doubt'),
+        'Linked clocks · the tape starts four seconds after pickup. Which line released first?',
+        'Zeitachsen verbunden · Das Band beginnt vier Sekunden nach dem Abheben. Welche Leitung wurde zuerst frei?',
+      ],
+      [
+        miss('kid', 'Desk', 'Empfang', 'Check the symbols at the click and the breath.', 'Prüf die Symbole zum Klick und zum Atem.'),
+        miss('neither', 'Both together', 'Beide zugleich', 'Look for a separate event for each circuit.', 'Such nach einem eigenen Ereignis pro Leitung.'),
+        a('pair', 'Kitchen', 'Küche', 'doubt'),
       ],
       {
         advance: 1,
         hints: [
-          ['Read the test card.', 'Lies die Prüfkarte.'],
-          ['Compare K +09 and D +11.', 'Vergleiche K +09 und D +11.'],
-          [
-            'K hung up. D held two seconds later.',
-            'K hat aufgelegt. Zwei Sekunden später hielt D die Leitung.',
-          ],
+          ['Open the switching legend.', 'Öffne die Legende der Vermittlungsstelle.'],
+          ['Use the linked clocks to place the tape’s click on the strip. Look up both symbols.', 'Ordne den Klick mithilfe der verbundenen Zeitachsen auf dem Streifen ein. Schlag beide Symbole nach.'],
+          ['Tape 05 is strip +09. K ↓ means the kitchen hung up. D HOLD at +11 means the desk still held the call.', 'Bandzeit 05 entspricht +09. K ↓ bedeutet: Die Küche hat aufgelegt. D HOLD bei +11 zeigt, dass der Empfang die Leitung noch hielt.'],
         ],
       },
     ),
@@ -224,10 +185,10 @@ export function files({ old: o, did: d, tough, photo, imprint }: Context): Scrip
     ),
     match: scene(
       'notes',
-      join(strip, index, [
+      [
         'Which revision belongs with the strip?',
         'Welche Fassung gehört zum Streifen?',
-      ]),
+      ],
       [
         miss('lamp', '17-A / R2', '17-A / R2', 'That is the lamp test.', 'Das ist der Lampentest.'),
         a('matched', '17-B / R8', '17-B / R8', later ? 'verify' : 'tooth'),
@@ -318,8 +279,8 @@ export function files({ old: o, did: d, tough, photo, imprint }: Context): Scrip
             'Ein Feld mit meiner Dienstbezeichnung. Das Papier ist alt. Die Tinte färbt auf meinen Daumen ab.',
           ]
         : [
-            'Fourteen seconds of tape. Fifteen seconds of entries. That extra second has a little tab of its own.',
-            'Vierzehn Sekunden Band. Fünfzehn Sekunden Einträge. Die zusätzliche Sekunde hat einen eigenen Reiter.',
+            'The strip stops at +14. The service form has one more entry, under a tab I’ve never seen.',
+            'Der Streifen endet bei +14. Auf dem Dienstformular steht noch eine Zeile unter einem Reiter, den ich nicht kenne.',
           ],
       [a('peel', 'Inspect the signature field', 'Unterschriftsfeld prüfen', 'lateRow')],
     ),

@@ -18,7 +18,7 @@ function Game() {
     <Shell
       state={state}
       dispatch={(event) => {
-        if (event.type === 'lock') freeze()
+        if (event.type === 'lock' || (event.type === 'preference' && event.key === 'fastDialogue')) freeze()
         if (event.type === 'reset') setPersistent(session.reset())
         dispatch(event)
       }}

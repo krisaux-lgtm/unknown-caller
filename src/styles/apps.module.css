@@ -856,3 +856,12 @@ button.danger:hover:not(:disabled) {
     line-height: 1.45;
   }
 }
+
+@media (max-height: 500px) {
+  .letter:has([data-live]) > p {
+    margin: 8px 0;
+  }
+  .letter:has([data-live]) > section {
+    margin: 7px 0 0;
+  }
+}

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.1 — Story & Gameplay Polish
+
+- Timed Messenger replies through Disconnect, with typing, a faster dialogue preference and persisted pause or typing phases.
+- Separate routing, switching and reconstruction records with source links, saved evidence and staged hints. Link the historic events in Notes with keyboard, touch or pointer input.
+- Fixed the source chronology and distinguished a logged request, a reconstructed voice and a physical guest. Revised both localizations and all four aftermaths.
+- Added schema 6 migration for active and completed v0.5.0 saves. Preserved decision IDs, recovered mandatory documents from Mail and kept unsent reports private.
+- Captured the new investigations in Chromium and added checks for continuation playback, migration, evidence order and historical chronology.
+
 ## 0.5.0 — Full Story Implementation · release candidate
 
 - Continued the original midnight handoff through four more chapters in English and German.

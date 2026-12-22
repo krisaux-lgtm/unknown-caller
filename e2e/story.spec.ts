@@ -1,5 +1,8 @@
 import { test, expect, type Page } from '@playwright/test'
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { readingWords } from './reading'
+
+const schema3 = JSON.parse(readFileSync('e2e/fixtures/schema3.json', 'utf8'))
 
 const task = (page: Page, id = 'messenger') => page.locator('[data-task=' + id + ']')
 const chat = (page: Page) => page.locator('[data-app=messenger]')
@@ -142,6 +145,12 @@ async function investigate(page: Page, phase: 'sound' | 'record', thorough = fal
 }
 
 test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    document.addEventListener('click', (event) => {
+      if (event.isTrusted && event.target instanceof Element && event.target.closest('button'))
+        sessionStorage.setItem('test.activations', String(Number(sessionStorage.getItem('test.activations')) + 1))
+    }, { capture: true })
+  })
   if (process.env.NATURAL && test.info().title.startsWith('Full ')) return
   test.setTimeout(180000)
   page.setDefaultTimeout(6000)
@@ -317,7 +326,7 @@ test('both prior save formats boot into exactly one localized introduction', asy
     await expect(page.locator('html')).toHaveAttribute('lang', 'de')
     await page.clock.runFor(19000)
     const saved = await state(page)
-    expect(saved.version).toBe(5)
+    expect(saved.version).toBe(6)
     expect(saved.story.log).toHaveLength(1)
     if (old.version === 1) expect(saved.wallpaper).toBe('lookout')
     else {
@@ -418,6 +427,7 @@ const routes = [
 for (const [route, title, plan] of routes)
   test('Full ' + route + ' · ' + title, async ({ page }) => {
     const natural = !!process.env.NATURAL
+    const start = Date.now()
     const de = route === 'A' || route === 'D'
     test.setTimeout(500000)
     if (natural) {
@@ -440,15 +450,20 @@ for (const [route, title, plan] of routes)
     await task(page).press('Enter')
     if (route !== 'E')
       for (let i = 0; i < 11; i++) {
-        if (i === 2 || i === 5) await investigate(page, i === 2 ? 'sound' : 'record')
+        if (i === 2 || i === 5) await investigate(page, i === 2 ? 'sound' : 'record', route === 'C')
         const choice = route === 'A' || route === 'D' ? 2 : route === 'B' ? 0 : i % 3
-        await chat(page).locator('[data-reply]').nth(choice).press('Enter')
+        const reply = route === 'C' && i === 5
+          ? chat(page).locator('[data-reply=window]')
+          : chat(page).locator('[data-reply]').nth(choice)
+        await reply.press('Enter')
         if (!natural) await page.clock.runFor(65000)
       }
     await page.locator('[data-turn=continue]').press('Enter')
+    if (!natural) await page.clock.runFor(5000)
     const active = page.locator('[data-active=true]')
     const sequence = plan.split(' ')
     for (let i = 0; i < 120; i++) {
+      await active.locator('[data-follow], [data-live]').first().waitFor()
       const follow = active.locator('[data-follow]')
       if (await follow.count()) {
         await follow.press('Enter')
@@ -516,19 +531,78 @@ for (const [route, title, plan] of routes)
       }
       if (route === 'C' && id === 'align') {
         await page.getByTitle('Switch language').click()
-        await expect(live).toContainText('Stuhl')
+        await expect(live).toContainText('Zeitachsen')
         await page.getByTitle('Sprache wechseln').click()
       }
-      if (route === 'C' && solutions[id!]) {
+      const required: Record<string, string[]> = {
+        route: ['correction', 'Cover.txt', 'guest'],
+        align: ['Strip.txt', 'Card.txt', 'Transcript.txt'],
+        match: ['Index.txt'],
+        classify: ['Original.txt', 'Revision.txt', 'Output.txt'],
+      }
+      const sources = required[id!] ?? []
+      for (const source of route === 'A' ? [...sources].reverse() : sources) {
+        if (source !== 'correction')
+          await live.locator('[data-night-source=' + JSON.stringify(source) + ']').press('Enter')
+        const pin = active.locator('[data-night-pin=' + JSON.stringify(source) + ']')
+        if (route === 'A' && id === 'align' && source === 'Strip.txt') {
+          await expect(active).toContainText('Archiv · Strip.txt')
+        }
+        await pin.press('Enter')
+        const back = active.locator('[data-investigation-return]')
+        if (await back.count()) await back.press('Enter')
+      }
+      if (id === 'align') {
+        await live.locator('[data-event="tape:chair"]').press('Enter')
+        if (route === 'C') {
+          await live.locator('[data-event="strip:pickup"]').press('Enter')
+          await live.locator('[data-turn=knock]').press('Enter')
+          await expect(live.getByRole('alert')).toBeVisible()
+          await live.locator('[data-help]').press('Enter')
+          await capture(page, 'spoilers/C-timeline-hint')
+        }
+        await live.locator('[data-event="strip:knock"]').press('Enter')
+        if (route === 'A') await capture(page, 'spoilers/A-timeline-compact-de')
+        if (route === 'C') {
+          for (const [width, height] of [[1920,1080],[1280,720],[1024,768],[1180,820],[640,360]]) {
+            await page.setViewportSize({ width, height })
+            await capture(page, 'spoilers/C-timeline-' + width)
+          }
+          await page.setViewportSize({ width: 1280, height: 720 })
+        }
+      }
+      if (id === 'classify') {
+        await live.locator('[data-event="assignment:output"]').press('Enter')
+        if (route === 'C') await capture(page, 'spoilers/C-reconstruction-comparison')
+      }
+      if (id === 'corrected' && route === 'A') {
+        await live.locator('[data-turn=free]').scrollIntoViewIfNeeded()
+        await capture(page, 'spoilers/A-final-action-compact-de')
+      }
+
+      if (route === 'C' && solutions[id!] && id !== 'align') {
         await live.locator('[data-turn]').first().press('Enter')
         await expect(live.getByRole('alert')).toBeVisible()
         for (let n = 0; n < 3; n++) await live.locator('[data-help]').press('Enter')
       }
       const pick = options.includes(sequence[0]) ? sequence.shift() : solutions[id!] || options[0]
       await live.locator('[data-turn="' + pick + '"]').press('Enter')
+      if (!natural) await page.clock.runFor(5000)
     }
     expect(sequence).toEqual([])
     await expect(active.locator('[data-live] h2')).toHaveText(title)
+    const metrics = {
+      route,
+      locale: de ? 'de' : 'en',
+      startingPoint: route === 'E' ? 'Chapter 1 checkpoint' : 'boot',
+      buttonActivations: await page.evaluate(() => Number(sessionStorage.getItem('test.activations'))),
+      routeCorpusWords: readingWords(await state(page)),
+      automationWallSeconds: Math.round((Date.now() - start) / 1000),
+      clock: natural ? 'natural production speed' : 'controlled browser clock',
+    }
+    await test.info().attach('route-metrics', { body: JSON.stringify(metrics), contentType: 'application/json' })
+    if (process.env.SCREENSHOTS)
+      writeFileSync(process.env.SCREENSHOTS + '/metrics-' + route + (natural ? '-natural' : '') + '.json', JSON.stringify(metrics, null, 2) + '\n')
     await capture(page, 'spoilers/' + route + '-ending')
     await page.reload()
     await task(page).press('Enter')
@@ -539,8 +613,11 @@ for (const [route, title, plan] of routes)
       expect(saved.journal.entries.map((e: { id: string }) => e.id)).toEqual(['claim'])
     if (route === 'D') await expect(chat(page)).not.toContainText('Liv')
     if (route === 'C') {
+      expect(saved.journal.entries.map((entry: { id: string }) => entry.id)).toEqual(
+        expect.arrayContaining(['photo', 'imprint']),
+      )
       await active.getByText('Review run').click()
-      await active.locator('details button').first().press('Enter')
+      await active.locator('details[open] [data-review-message]').first().press('Enter')
       await expect(active.locator('[data-source-line=handoff]')).toBeInViewport()
       await active.getByText('Latest messages').press('Enter')
     }
@@ -557,3 +634,41 @@ for (const [route, title, plan] of routes)
       expect((await state(page)).story.log).toHaveLength(1)
     }
   })
+
+test('later typing survives reload, faster playback, a hidden tab, lock and closed Messenger', async ({ page }) => {
+  await page.evaluate((snapshot) => localStorage.setItem('unknown-caller.save', JSON.stringify(snapshot)), schema3)
+  await page.reload()
+  await task(page).press('Enter')
+  await page.locator('[data-turn=continue]').press('Enter')
+  await page.clock.runFor(250)
+  expect((await state(page)).story.run.pending.phase).toBe('pause')
+  await page.getByTitle('Switch language').click()
+  await page.locator('[data-shortcut=settings]').press('Enter')
+  await page.getByLabel('Kürzere Schreibpausen').check()
+  await task(page).press('Enter')
+  await page.clock.runFor(150)
+  await expect(chat(page).locator('[data-typing]')).toBeVisible()
+  await capture(page, 'spoilers/continuation-typing-de')
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { value: true, configurable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
+  const before = (await state(page)).story.run.pending
+  await page.clock.runFor(120000)
+  expect((await state(page)).story.run.pending).toEqual(before)
+  await page.reload()
+  expect((await state(page)).story.run.pending).toEqual(before)
+  await task(page).press('Enter')
+  await expect(chat(page).locator('[data-typing]')).toBeVisible()
+  await chat(page).getByTitle('Schließen', { exact: true }).click()
+  await page.getByTitle('Sitzung sperren').click()
+  await page.clock.runFor(120000)
+  expect((await state(page)).story.run.steps).toEqual([])
+  await page.getByText('System starten').press('Enter')
+  await page.clock.runFor(2500)
+  expect((await state(page)).story.run.steps).toEqual([{ id: 'handoff', via: 'continue' }])
+  await page.clock.runFor(2500)
+  await task(page).press('Enter')
+  await expect(log(page).locator('[data-source-line=handoff]')).toHaveCount(1)
+  await expect(log(page)).toContainText('Soll ich das durchstellen?')
+})

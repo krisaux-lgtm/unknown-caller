@@ -63,7 +63,7 @@ describe('saves and notices', () => {
     },
   )
   it.each([
-    { version: 6 },
+    { version: 7 },
     { volume: -1 },
     { unread: ['bad'] },
     { motion: 'true' },
