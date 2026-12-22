@@ -65,6 +65,14 @@ export function Settings({ state, dispatch, t }: AppProps) {
           onChange={(e) => dispatch({ type: 'preference', key: 'flashing', value: e.target.checked })}
         />
       </label>
+      <label>
+        {t('Faster dialogue', 'Kürzere Schreibpausen')}
+        <input
+          type="checkbox"
+          checked={state.fastDialogue}
+          onChange={(e) => dispatch({ type: 'preference', key: 'fastDialogue', value: e.target.checked })}
+        />
+      </label>
       <div className={s.actions}>
         <button onClick={() => dispatch({ type: 'lock' })}>
           <Mark name="lock" />

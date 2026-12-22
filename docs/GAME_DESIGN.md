@@ -13,7 +13,7 @@ The player can cooperate, demand independent details, mislead the clerk, refuse 
 3. Compare the incoming kitchen call on the guest copy with the first key release. The one-minute inversion makes the clerk’s story harder to dismiss without explaining who was inside.
 4. Ask how the caller entered, withhold the name or use Leo’s image or the printer stamp for other approaches. A reply still changes the same bounded variables and later disclosures.
 
-The key register records issuance, not proof of physical arrival. It can coexist with a blank signature, an empty kitchen and the clerk’s changing ledger. The booking predates the clerk’s later update about Mira. Leo’s annotation elaborates on his existing email. No original dialogue was corrected or removed.
+The key register records issuance, not proof of physical arrival. It can coexist with a blank signature, an empty kitchen and the clerk’s changing ledger. The booking predates the clerk’s later update about Mira. Leo’s annotation elaborates on his existing email. The dialogue distinguishes a reported call from independent evidence of occupancy.
 
 The three representative routes contain 48–51 chat entries including player responses. Scheduled pauses and typing take about 4:02–4:25 with immediate answers. Allowing roughly 1–3 minutes for choices and 3–5 minutes to inspect and compare records gives an estimated 8–12 minutes. This is a pacing estimate pending human playtesting.
 
@@ -21,6 +21,6 @@ The three representative routes contain 48–51 chat entries including player re
 
 The intended 25–40 minute experience begins with an unidentified contact at 23:47. The player investigates conflicting records inside NEXUS OS. Choices should visibly affect what the contact reveals and how much control the player retains.
 
-The chapters are THE MESSAGE, UNAUTHORIZED ACCESS, FORGOTTEN FILES, PROJECT ECHO and DISCONNECT. The conclusions are ESCAPED, TRAPPED, THE TRUTH and SYSTEM FAILURE. The remaining verbs are restrict, reconstruct, test and release. An explicit action supplies the reading pause at each handoff. No new timers run behind a puzzle. A typical sampled path has about 2,300–2,700 words including record labels and selected actions. The 25–40 minute target assumes deliberate reading, time for comparisons and app navigation. Fast readers may finish earlier. See [blind test sheet](PLAYTEST.md) and [author notes with spoilers](CONTINUITY.md).
+The chapters are THE MESSAGE, UNAUTHORIZED ACCESS, FORGOTTEN FILES, PROJECT ECHO and DISCONNECT. The conclusions are ESCAPED, TRAPPED, THE TRUTH and SYSTEM FAILURE. The remaining verbs are restrict, reconstruct, test and release. An authored pause and a typing phase deliver later Messenger replies. The player can switch apps in the meantime. Evidence comparisons and final commitments wait for input. Playwright records reading corpus and button activations separately from timing. The 25–40 minute target assumes deliberate reading, time for comparisons and app navigation. Fast readers may finish earlier. See [blind test sheet](PLAYTEST.md) and [author notes with spoilers](CONTINUITY.md).
 
 Keep desktop and touch interactions usable in browser embeds. Keep the fiction inside the game. Future Web Audio must start from a user gesture and respect volume settings. Plan reduced flashing and motion options before introducing horror effects.

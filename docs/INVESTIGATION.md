@@ -31,6 +31,10 @@ Run `npm test` and `npm run package`. The prebuild investigation suite checks ca
 
 ## Subsequent records · spoilers
 
-The new deductions use the same journal for existing evidence and the continuation prefix for new pins, selections and progress. Source IDs live in night/records.ts. Each gated file has one delivery scene and a read-only Mail route. Register both before exposing a file. The disk, Terminal and archive viewer test actual delivery. Pinning records the selected source in the session history in Notes. The historical table uses seconds relative to pickup. Current message stamps use fictional minutes.
+Chapter 2 compares three independent sources. The correction form refers to the guest receipt’s return code, which the routing cover resolves. Save each source from Mail or Text Viewer. The permission form shows exactly which field will be copied or whether only an empty audit entry will remain.
 
-Wrong answers remain in the comparison with up to three requested hints. Source pages stay in the session log. Matching the margin early avoids a second comparison. See [author notes](CONTINUITY.md) for conditional support and the independent archive.
+Chapter 3 links the tape’s chair event to a maintenance event by selecting one entry on each timeline. The switching legend remains separately inspectable. Compare the click and hold across the aligned clocks before deciding which line released first. The historical shift annotation and archive index retain their independent roles.
+
+Chapter 4 exposes the original speech, training revision and current output as separate staff-mail attachments. Comparing those files determines which lines are old and which record shows the bad assignment. The muted trial writes to the training copy only. Choosing a saved trial reads the R4 output without using new input.
+
+`comparison.ts` declares each worksheet’s required source IDs and stable group keys. `records.ts` maps every archive attachment to the Mail delivery scene so a purged copy is still readable. New sources save at the current delivered step count. The pure reducer rejects future sources, missing prerequisites, unknown selections and stale actions. Failed links reveal only contextual feedback. Hints go from source location to comparison method to the actual deduction and never affect an ending.

@@ -1,3 +1,4 @@
+import { comparisons } from '../narrative/night/comparison'
 import { it, expect } from 'vitest'
 import legacy from '../../e2e/fixtures/schema3.json'
 import { options } from '../narrative/engine'
@@ -14,6 +15,22 @@ const prefix = read(legacy).state
 const row = (s: GameState) => timeline(s).at(-1)
 const choose = (s: GameState, id: string) =>
   transition(s, { type: 'turn', id, at: s.story.run?.steps.length ?? 0 })
+const due = (s: GameState) =>
+  transition(s, { type: 'nightDue', event: s.story.run!.pending! })
+const deliver = (s: GameState) => s.story.run?.pending ? due(due(s)) : s
+const pin = (s: GameState, id: string) => transition(s, { type: 'pinSource', id })
+const select = (s: GameState, group: string, id: string) =>
+  transition(s, { type: 'selectEvent', group, id, at: s.story.run!.steps.length })
+
+function collectSources(s: GameState, id: string) {
+  return (comparisons[id]?.sources ?? []).reduce(pin, s)
+}
+function selectSolution(s: GameState, id: string) {
+  for (const [group, selection] of Object.entries(comparisons[id]?.link ?? {})) {
+    s = select(s, group, selection)
+  }
+  return s
+}
 it('validates future routing states with and without optional evidence', () => {
   for (const evidence of [true, false]) {
     const count = validateNight({
@@ -70,12 +87,14 @@ for (const [ending, plan] of plans)
     expect(available(s, 'Strip.txt')).toBe(false)
     for (let n = 0; n < 85 && !row(s)?.ending; n++) {
       const before = row(s)
+      if (before) s = collectSources(s, before.id)
       if (before?.hints) {
-        const bad = before.answers.find((a) => a.error)!
-        s = choose(s, bad.id)
+        const bad = before.answers.find((a) => a.error)
+        if (bad) s = choose(s, bad.id)
         for (let h = 1; h <= 3; h++) s = choose(s, 'hint')
-        expect(read({ ...s, version: 5 }).state.story.run).toEqual(s.story.run)
+        expect(read({ ...s, version: 6 }).state.story.run).toEqual(s.story.run)
       }
+      if (before) s = selectSolution(s, before.id)
       const replies = before?.answers.filter((a) => !a.error) ?? []
       const id = replies.some((a) => a.id === queue[0])
         ? queue.shift()!
@@ -84,7 +103,7 @@ for (const [ending, plan] of plans)
       const next = transition(s, stale)
       expect(next).not.toBe(s)
       expect(transition(next, stale)).toBe(next)
-      s = next
+      s = deliver(next)
       const r = row(s)!
       checkScene(r.id, r)
       if (r.id === 'strip') {
@@ -97,7 +116,7 @@ for (const [ending, plan] of plans)
         expect(choose(s, 'finish')).toBe(s)
         expect(transition(s, { type: 'newGame' })).toBe(s)
       }
-      const restored = read({ ...s, version: 5 })
+      const restored = read({ ...s, version: 6 })
       expect(restored.writable, r.id).toBe(true)
       expect(restored.state).toEqual(s)
       s = restored.state
@@ -112,7 +131,7 @@ for (const [ending, plan] of plans)
     for (const id of Object.keys(endings)) {
       const steps = [...s.story.run!.steps.slice(0, 1), { id, via: 'finish' }]
       expect(
-        read({ ...s, story: { ...s.story, run: { steps, hint: 0 } }, version: 5 }).writable,
+        read({ ...s, story: { ...s.story, run: { steps, hint: 0 } }, version: 6 }).writable,
       ).toBe(false)
     }
     const reset = transition(transition(s, { type: 'language', locale: 'de' }), { type: 'newGame' })
@@ -170,5 +189,116 @@ it('continues a schema 4 investigation and preserves its actual midnight journal
   expect(later.journal).toEqual(s.journal)
   expect(later.erased).toEqual(s.erased)
   expect(choose(later, 'continue')).toBe(later)
-  expect(read({ ...later, version: 5 }).state).toEqual(later)
+  expect(read({ ...later, version: 6 }).state).toEqual(later)
+})
+
+it('resumes a queued reply through suspension, reload and lock exactly once', () => {
+  let s = deliver(choose(prefix, 'continue'))
+  const accepted = choose(s, 'decline')
+  expect(accepted.story.run?.pending?.via).toBe('decline')
+  expect(choose(accepted, 'shield')).toBe(accepted)
+  expect(row(accepted)?.id).toBe('handoff')
+  s = due(accepted)
+  const task = s.story.run!.pending!
+  expect(task.phase).toBe('typing')
+  s = transition(s, { type: 'nightSuspend', event: task, ms: 291 })
+  expect(transition(s, { type: 'nightDue', event: task })).toBe(s)
+  s = transition(s, { type: 'preference', key: 'fastDialogue', value: true })
+  s = transition(s, { type: 'lock' })
+  const restored = read({ ...s, version: 6 })
+  expect(restored.writable).toBe(true)
+  expect(restored.state.story.run?.pending?.ms).toBe(291)
+  expect(restored.state.fastDialogue).toBe(true)
+  expect(due(restored.state)).toBe(restored.state)
+  const unlocked = transition(restored.state, { type: 'start' })
+  const after = due(unlocked)
+  expect(row(after)?.id).toBe('lower')
+  expect(after.story.run!.steps.filter((step) => step.via === 'decline')).toHaveLength(1)
+  expect(transition(after, { type: 'nightDue', event: unlocked.story.run!.pending! })).toBe(after)
+  expect(after.history.filter((notice) => notice.target === 'unknown')).toHaveLength(1)
+})
+
+it('requires earned evidence in either order and preserves comparison work across language and reload', () => {
+  let s = prefix
+  expect(pin(s, 'Strip.txt')).toBe(s)
+  while (row(s)?.id !== 'route') s = deliver(choose(s, row(s)?.answers[0].id ?? 'continue'))
+  expect(choose(s, 'desk17')).toBe(s)
+  for (const id of ['guest', 'Cover.txt', 'correction']) s = pin(s, id)
+  expect(choose(s, 'cabin').story.run?.wrong).toBe('cabin')
+  while (row(s)?.id !== 'align') {
+    const current = row(s)!
+    s = deliver(choose(s, current.answers.find((a) => !a.error)!.id))
+  }
+  s = collectSources(s, 'align')
+  s = select(select(s, 'tape', 'chair'), 'strip', 'pickup')
+  const attempted = choose(s, 'knock')
+  expect(attempted.story.run?.wrong).toBe('selection')
+  s = transition(attempted, { type: 'language', locale: 'de' })
+  const restored = read({ ...s, version: 6 })
+  expect(restored.writable).toBe(true)
+  expect(restored.state.story.run?.picks).toEqual({ tape: 'chair', strip: 'pickup' })
+  expect(row(choose(select(restored.state, 'strip', 'knock'), 'knock'))?.id).toBe('release')
+})
+
+it('migrates real v0.5.0 snapshots at a puzzle, an unsent report and a completed ending', async () => {
+  const { default: fixtures } = await import('../../e2e/fixtures/schema5.json')
+  for (const [label, raw] of Object.entries(fixtures)) {
+    const restored = read(raw)
+    expect(restored.writable, label).toBe(true)
+    const s = restored.state
+    expect(s.erased).toEqual(['Strip.txt'])
+    expect(s.journal.notes).toBe('Keep my train notes.')
+    expect(s.locale).toBe('de')
+    expect(s.volume).toBe(31)
+    expect(s.story.run?.steps).toEqual(raw.story.run.steps)
+    expect(s.story.choices).toEqual(raw.story.choices)
+    expect(read({ ...s, version: 6 }).state).toEqual(s)
+    if (label === 'align') {
+      expect(s.story.run?.hint).toBe(1)
+      expect(row(s)?.id).toBe('align')
+      expect(choose(s, 'knock')).toBe(s)
+      expect(row(choose(selectSolution(collectSources(s, 'align'), 'align'), 'knock'))?.id).toBe('release')
+    }
+    if (label === 'destination') {
+      expect(row(s)?.id).toBe('destination')
+      expect(s.story.run?.steps.some((step) => step.via === 'prepared')).toBe(true)
+      expect(s.story.run?.steps.some((step) => step.via === 'submit')).toBe(false)
+    }
+    if (label === 'ending') {
+      expect(row(s)?.ending).toBe('truth')
+      expect(transition(s, { type: 'newGame' }).story.node).toBe(null)
+    }
+  }
+})
+
+it('keeps already-read branches stable when evidence is added', () => {
+  let s = prefix
+  while (row(s)?.id !== 'answer') {
+    const current = row(s)
+    if (current) s = selectSolution(collectSources(s, current.id), current.id)
+    s = deliver(choose(s, current?.answers.find((a) => !a.error)?.id ?? 'continue'))
+  }
+  expect(row(s)?.answers.some((a) => a.id === 'reflection')).toBe(false)
+  const late = transition(s, { type: 'collect', id: 'photo' })
+  expect(late.journal.entries.some((e) => e.id === 'photo')).toBe(true)
+  expect(timeline(late)).toEqual(timeline(s))
+})
+
+it('keeps the historic Sunday separate from import dates and relative record times', async () => {
+  const { strip, transcript, original, revision, output } = await import('../narrative/night/records')
+  const { duplicate } = await import('../narrative/desk')
+  const { translator } = await import('../localization/text')
+  expect(new Date('2005-10-16T00:00:00Z').getUTCDay()).toBe(0)
+  expect(new Date('2025-10-17T23:40:00Z').getUTCDay()).toBe(5)
+  expect(new Date('2025-10-18T00:00:00Z').getUTCDay()).toBe(6)
+  for (const locale of ['en', 'de'] as const) {
+    const t = translator(locale)
+    expect(t(...strip)).toContain('2005')
+    expect(t(...original)).toContain('2005')
+    expect(t(...revision)).toContain('2025')
+    expect(t(...strip).match(/\+00:\d\d/g)).toEqual(['+00:04', '+00:09', '+00:11', '+00:14'])
+    expect(t(...transcript).match(/^\d\d /gm)).toEqual(['00 ', '05 ', '07 ', '10 '])
+    expect(t(...output)).toContain('+11 / D HOLD')
+    expect(duplicate(t)).toContain('D / 17')
+  }
 })

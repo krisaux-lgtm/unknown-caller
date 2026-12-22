@@ -1,6 +1,7 @@
+import { PinSource } from './NightSources'
 import { Night } from './Night'
-import { timeline, mail, target } from '../narrative/night/runtime'
-import { delivered } from '../narrative/night/records'
+import { timeline, mail, target, pendingRow } from '../narrative/night/runtime'
+import { delivered, attachmentsFor } from '../narrative/night/records'
 import { Collect } from './Notes'
 import { gate } from '../investigation/engine'
 import { documentFor } from '../investigation/catalog'
@@ -41,6 +42,7 @@ export function Messenger(props: AppProps) {
   const { state, dispatch, frame, t, active, open } = props
   const rows = timeline(state)
   const { story } = state
+  const pending = pendingRow(state)
   const contacts: Contact[] = book.chapter.conversations
     .map((c) => ({
       id: c.id,
@@ -58,12 +60,20 @@ export function Messenger(props: AppProps) {
   contacts.push(...ordinary.map((c) => ({ ...c, typing: c.typing && !story.node })))
   for (const c of contacts) {
     c.history = [...c.history]
+    if (pending?.place === c.id) {
+      c.online = true
+      c.typing = story.run?.pending?.phase === 'typing'
+    }
     for (const [i, row] of rows.entries()) {
       if (row.place !== c.id) continue
       c.online = !rows.at(-1)?.ending
       const { body, minute, day } = row
-      if (!row.ending) c.history.push({ body, minute, day, source: row.id })
-      const reply = row.answers.find((x) => x.id === rows[i + 1]?.via)
+      if (!row.ending) {
+        c.history.push({ body, minute, day, source: row.id })
+        for (const beat of row.beats ?? []) c.history.push({ body: beat, minute, day })
+      }
+      const via = i === rows.length - 1 ? story.run?.pending?.via : rows[i + 1].via
+      const reply = row.answers.find((x) => x.id === via)
       if (row.outgoing) c.history.push({ body: row.outgoing, minute, day, mine: true })
       if (reply?.sent) c.history.push({ body: reply.label, minute, day, mine: true })
     }
@@ -136,7 +146,9 @@ export function Messenger(props: AppProps) {
                 <Avatar {...c} />
                 <span>
                   <b>{c.name}</b>
-                  <small>{!all && last ? t(...last.body) : status(c.online)}</small>
+                  <small>
+                    {c.typing ? t('Typing…', 'Schreibt…') : !all && last ? t(...last.body) : status(c.online)}
+                  </small>
                 </span>
                 {!all && last && <time>{formatTime(last.minute)}</time>}
                 {state.unread.includes(c.id) && <i aria-label={t('Unread', 'Ungelesen')} />}
@@ -259,12 +271,15 @@ export function Mail(props: AppProps) {
   const [id, setId] = useState(frame.target || letters[0].id)
   const letter = letters.find((m) => m.id === id) ?? letters[0]
   const { box, attachment } = letter
+  const attachments = letter.id.startsWith('night.')
+    ? attachmentsFor(letter.id.slice(6))
+    : attachment ? [attachment] : []
   useLayoutEffect(() => {
     if (frame.target) setId(frame.target)
   }, [frame.revision])
   useEffect(() => {
-    dispatch({ type: 'read', id: letter.id })
-  }, [letter.id])
+    if (props.active) dispatch({ type: 'read', id: letter.id })
+  }, [letter.id, props.active])
   const boxes: Record<Mailbox, string> = {
     inbox: t('Inbox', 'Posteingang'),
     sent: t('Sent', 'Gesendet'),
@@ -333,8 +348,9 @@ export function Mail(props: AppProps) {
           )}
           <p>{t(...letter.body)}</p>
           {letter.id === 'booking' && <Collect {...{ state, t, dispatch, open }} id="booking" />}
-          {attachment && (
+          {attachments.map((attachment) => (
             <button
+              key={attachment}
               className={s.attachment}
               disabled={
                 !available(state, attachment) &&
@@ -361,7 +377,8 @@ export function Mail(props: AppProps) {
               </span>
               <Mark name="open" size={16} />
             </button>
-          )}
+          ))}
+          {letter.id === 'night.route' && <PinSource props={props} id="correction" />}
           {state.story.run && <Night props={props} view={letter.id} />}
         </article>
       </div>

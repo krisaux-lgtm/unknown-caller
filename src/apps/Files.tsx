@@ -1,3 +1,4 @@
+import { PinSource } from './NightSources'
 import { Collect, Password, Help } from './Notes'
 import { locked, done } from '../investigation/engine'
 import { delivered } from '../narrative/night/records'
@@ -422,6 +423,7 @@ export function Viewer(props: AppProps) {
           />
         </div>
       )}
+      {file.kind === 'document' && <PinSource props={props} id={id === 'ECHO-17.txt' ? 'guest' : id} />}
       {doc && !locked(state, id) && (
         <div className={n.inspect} key={'meta' + id}>
           {id === 'Keycard.txt' && !done(state.journal, 'extract') ? (

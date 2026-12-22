@@ -1,4 +1,4 @@
-import { timeline, validRun, target, prefix } from '../narrative/night/runtime'
+import { timeline, validRun, target, prefix, snapshotLeads } from '../narrative/night/runtime'
 import { archive, delivered } from '../narrative/night/records'
 import { migrateJournal, validJournal } from '../investigation/engine'
 import { begin, restore } from '../narrative/engine'
@@ -31,12 +31,30 @@ function decode(data: GameState & { version: number }): GameState | undefined {
   const { screen, locale } = data
   if (data.version === 1) return { ...initial, screen, locale, wallpaper: 'lookout' }
   const { motion, flashing, wallpaper, volume, trash, erased, history, unread } = data
+  if (data.version === 5 && data.story?.run) {
+    const run = data.story.run
+    if (!Array.isArray(run.steps) || !run.steps.length) return
+    data = {
+      ...data,
+      story: {
+        ...data.story,
+        run: {
+          steps: run.steps,
+          hint: run.hint,
+          wrong: ['zero', 'click'].includes(run.wrong ?? '') ? undefined : run.wrong,
+          leads: snapshotLeads(data.journal),
+          legacySteps: run.steps.length,
+        },
+      },
+    }
+  }
   const run = data.story?.run
-  if (run !== undefined && data.version !== 5) return
+  if (run !== undefined && ![5, 6].includes(data.version)) return
+  const fastDialogue = data.version === 6 ? data.fastDialogue : false
   const story =
     data.version === 2
       ? begin(data.minute)
-      : [3, 4, 5].includes(data.version)
+      : [3, 4, 5, 6].includes(data.version)
         ? restore(
             run === undefined ? data.story : prefix(data.story),
             run === undefined ? data.minute : data.story.log.at(-1)!.minute,
@@ -49,6 +67,7 @@ function decode(data: GameState & { version: number }): GameState | undefined {
     (data.version >= 4 && !validJournal(data.journal, data.story)) ||
     typeof motion !== 'boolean' ||
     typeof flashing !== 'boolean' ||
+    typeof fastDialogue !== 'boolean' ||
     !minute(data.minute) ||
     !['lake', 'lookout'].includes(wallpaper) ||
     !Number.isInteger(volume) ||
@@ -84,6 +103,7 @@ function decode(data: GameState & { version: number }): GameState | undefined {
     locale,
     motion,
     flashing,
+    fastDialogue,
     wallpaper,
     volume,
     minute: data.minute,
@@ -111,7 +131,7 @@ export function load(access = browser) {
   return { state, writable }
 }
 
-const encode = (state: GameState) => JSON.stringify({ ...state, version: 5 })
+const encode = (state: GameState) => JSON.stringify({ ...state, version: 6 })
 export function save(state: GameState, access = browser) {
   try {
     access().setItem(key, encode(state))

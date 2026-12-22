@@ -1,39 +1,42 @@
-# Author notes · spoilers
+# Narrative continuity · internal · ending spoilers
 
-Checklist
-- [x] Inspect main 97a46b9, trace wake → slip → grown → message.end
-- [x] Restrict, reconstruct, test, release
-- [x] Replay saves and browser routes
-- [x] Package and submit for review
+## Chronology
 
-|Scene / prior knowledge|Source and action|Consequence|Recovery / next checkpoint|
-|---|---|---|---|
-|1 · Friday booking|Train and register, confront desk|Device and child stance|Mail archives → message.end|
-|2 · grown request|Other phone, restrict transfer|Spoken or written record|UNKNOWN → chapter2.end|
-|2 · knock|Cover and form, identify destination|Permission scope|Mail legend → chapter2.end|
-|2 · changed ledger possible|Mira, choose corroboration|Operator receipt|Messenger → chapter2.end|
-|3 · chair|Shift note, card, strip, align and infer|D held, tell or withhold|Mail → chapter3.end|
-|3 · strip number|Index, match revision|Earlier provenance|Notes or later audit → chapter3.end|
-|3 · tooth|Mira, recall|Late correction|Messenger → chapter3.end|
-|4 · correction|Compare staff versions and trial|Separate original and reconstruction|Notes → chapter4.end|
-|4 · wrong side|Share strip or protect operator|Witness or independent proof|Messenger → chapter4.end|
-|4/5 · release proven|Index and booking, redact|Unsent packet|Notes until commitment → chapter4.end or release|
-|5 · child stance|Travel reminder, answer child|Handoff understood or clarified|Messenger → final form|
-|5 · held desk|Correct D / accept shift and take call / send packet and acknowledge / reopen conflict and discard|Escaped / Trapped / Truth / Failure|Back before committing, review after ending|
+| Clock and date | Record or event | What it establishes |
+| --- | --- | --- |
+| Sunday 16 October 2005, 00:00 | Switchboard pickup, source 17-B | Historical Sunday at the end of the holidays. The source date is twenty calendar years before the current October dates. Friday 17 October 2025 is twenty years and one day later. |
+| Source +00 to +04 | Mum thanks the desk and leaves the cup to wash in the morning. The child says the tooth is in it. The chair hits the radiator at +04. | Speech and ordinary details exist in the source. Tape counter 00 starts at the chair. |
+| Source +09 / tape 05 | Maintenance records K ↓. Tape records a click. | Kitchen released first. The legend identifies the symbol and extension. |
+| Source +11 / tape 07 | D HOLD and breath on the desk side. | The operator still held D. It is the desk circuit that remains live. |
+| Source +14 / tape 10 | Recorder stops. | There is no source entry after this point. |
+| Before the current session | Alex and Mira arrange the Saturday train. Independent ticket issued Tuesday 14 October 2025 for two travelers. Desk copies can be altered. | The original reservation survives the experiment. The 08:15 meeting and 08:32 train are separate. |
+| Friday 17 October 2025, 22:10 | Training revision R8 of source 17-B. | Designed for an early staff release. Adds a prompt to use the current booking to find an adult guest. |
+| Friday 17 October, 23:40 to 23:42 | R8 import logs the source request at 23:40, provisionally issues a key at 23:41 and queues the copy at 23:42. | The receipt and key times contradict a normal arrival. A circuit lamp and a provisional key are administrative traces. Neither proves physical presence. |
+| Friday 17 October, 23:47 to midnight | Current NEXUS session. UNKNOWN asks about the wake-up. The child’s speech includes old details and reacts to current inputs. A second phone is available even when the first is unplugged. | The voice can use recent words and a period of silence. Liv’s recollections refer to earlier exercise runs. |
+| Saturday 18 October, 00:00 | Current wake-up marked completed from the old receipt. The request to speak to Alex as an adult plays on K. | The “completed” status is inherited from the import. The reconstructed utterance comes from R8. |
+| Saturday, Chapters 2–3 | Correction request and guest copy authorize a sentence, a booking number or a blank record. The current operator field appears at reconstructed +15. | +15 is relative to the source timeline and is written this session. It follows the original cutoff by one second in the reconstruction. |
+| Saturday, Chapter 4 | A muted trial exposes a training-only insertion. The live output maps 17-B +11 D HOLD into K. | The source did not leave the child waiting. R8 repopulates K with speech, guest input and earlier staff corrections after the routing error. |
+| Saturday, Chapter 5 | Alex can release D privately, assume the desk, create an independent audit and release D, or discard the conflicting reconstruction. | These are deliberate session actions. An optional report remains local until explicit submission. The physical booking survives each outcome. |
+| Saturday, 08:15 | On private release, Mira writes about the train and café. | The personal plan survives. The independent morning desk has received no report on R8. |
+| Subsequent exercise, 23:47 | After accepting the indefinite shift and taking a call, Alex repeats the first message. | A reconstructed session marker. The counter resets for the next guest while the previous operator’s captured contribution remains available to the system. |
 
-## Branch ledger
+An import stamp dates the act of bringing a record into the current session. A source stamp dates the historical event. A tape counter measures elapsed audio. A maintenance offset measures elapsed time from pickup. The virtual file date shows when the local copy was made available. The train trip’s Sunday checkout is 19 October 2025.
 
-Use the original Chapter 1 reply flags for the current device, child stance, confrontation lead, kitchen test, name and booking. Evidence alone never implies disclosure. The source copy’s Sunday is historical. The present guest ticket remains valid on Saturday. The second phone carries written material even with the first disconnected.
+## Character knowledge and unresolved points
 
-- Permission uses words, number or nothing. A declined transfer is a written incident. An empty trial has duration but carries no speech. A refused trial reuses R4.
-- The strip proves K down at +09 and D held at +11. Only show or soft informs the desk here. Later convince can still reveal it. A knowledgeable witness can sign unless protected. Otherwise attach the receipt.
-- The independent report requires the release pair and 17-B / R8. Use Mira’s printout or retrieve Tuesday’s archived issue when quiet. A prepared copy stays local until submit.
-- Commit free for ESCAPED. Accept an indefinite shift and answerCall for TRAPPED. Submit, acknowledge and unfold for THE TRUTH. Reopen, discard and inspect recovery for SYSTEM FAILURE. Each aftermath closes into a separate ending checkpoint.
+- **Alex** recognizes family details and knows only the arrival plans, private memories and records actually encountered. The guest role can change through explicit player actions. The audit identifies the session profile as a working copy while the ticket continues to refer to its original owner.
+- **UNKNOWN / Liv** starts with a booking, a desk indicator and claimed memories. Liv has attempted the exercise before and fears ending a call with a child alone. The paper trail places some remembered contributions in current trials. Liv sees the verified order if Alex shares the strip or later asks Liv to compare it.
+- **Mira** knows the ordinary Alex and their trip. Her saved ticket may reflect the altered export. Her independent paper copy or the railway archive corroborates the original. She has no direct knowledge of what occurred on the call.
+- **Mum and the child** can be heard in 17-B. The original wishes and objects belong to an ordinary family evening. The new request and responses to current input belong to R8 output. The story leaves open how much of a remembered voice survives the translation, who answers the second phone outside the session and whether the physical desk follows the same rules.
 
-|Conflicting approaches|Regression|
-|---|---|
-|Warm then private|Offer to take over, keep the record private, attach the strip personally|
-|Skeptical then helpful|Question the desk, compare and supply proof, prepare a packet|
-|Defiant then protective|Cut and refuse, conceal the direction, protect the operator and use the independent record|
+## Clue and decision ledger
 
-The browser matrix includes a prepared and withheld report, an abandoned shift preview and a cancelled discard warning. No ending depends on a score.
+| Chapter | Earlier clue and later payoff | Choice and consequence |
+| --- | --- | --- |
+| 1 · The Message | Yellow desk lamp, blank signature, serial receipt stamps and borrowed voice foretell a routed session. The tooth and cup precede the historical margins. | The device changes the Chapter 2 transfer and Chapter 5 status. The child response changes the last conversation. A confrontation identifies the Chapter 3 archive lead. |
+| 2 · Unauthorized Access | The correction form names origin and copy recipient separately. Match the return code on the wake-up receipt to the cover. | The sentence, number or blank entry appears in the reconstructed +15 field and the next shift’s operator record. Asking Mira for help determines which independent booking source remains available. |
+| 3 · Forgotten Files | Compare the tape, maintenance strip and switching legend. The historical annotations tie the source to Alex’s childhood. The margin identifies the revision. | Sharing or withholding the strip controls Liv’s knowledge. Matching the optional index early makes it available later without a second comparison. |
+| 4 · Project Echo | Original, revision and current output explain where separate claims began. A muted trial traces recent inputs entering K. | New trial input changes the test marker and Liv’s reply. Refusal uses saved R4. Disclosure or protection affects countersigning. A report can be prepared without sending it. |
+| 5 · Disconnect | Final controls restate old K release, open D assignment, and the independent report status. | Correction and private release lead to **Escaped**. Accepting a shift and taking a new call lead to **Trapped**. Submitting, acknowledging and opening the corrected last line lead to **The Truth**. Reopening, discarding and saving the recovery log lead to **System Failure**. The report, preview and discard branches permit withdrawal before commitment. |
+
+The archive keeps a Mail recovery copy for every mandatory virtual attachment. Optional leads remain optional. Reconstructed speaker labels are evidence of assignment and cannot verify identity by themselves.

@@ -15,7 +15,7 @@ export type GameEvent =
   | { type: 'language'; locale: Locale }
   | { type: 'reset' }
   | { type: 'clock'; minute: number }
-  | { type: 'preference'; key: 'motion' | 'flashing'; value: boolean }
+  | { type: 'preference'; key: 'motion' | 'flashing' | 'fastDialogue'; value: boolean }
   | { type: 'volume'; value: number }
   | { type: 'wallpaper'; value: keyof typeof wallpapers }
   | { type: 'delete' | 'restore'; id: FileId }

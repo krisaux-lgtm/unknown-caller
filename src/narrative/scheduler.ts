@@ -1,5 +1,3 @@
-import type { Scheduled } from './model'
-
 export interface Clock {
   now(): number
   later(fn: () => void, delay: number): number
@@ -10,7 +8,7 @@ export const browserClock: Clock = {
   later: (fn, delay) => window.setTimeout(fn, delay),
   cancel: (id) => window.clearTimeout(id),
 }
-export function arm(clock: Clock, event: Scheduled, deliver: () => void, speed = 1) {
+export function arm(clock: Clock, event: { ms: number }, deliver: () => void, speed = 1) {
   const start = clock.now()
   let live = true
   const id = clock.later(() => {

@@ -13,8 +13,30 @@ export const endings = {
   failure: ['System Failure', 'Systemfehler'],
 } satisfies Record<string, Pair>
 export type Ending = keyof typeof endings
-export type Run = { steps: { id: string; via: string }[]; hint: number; wrong?: string }
-export type Turn = { type: 'turn'; at: number; id: string }
+export type ContinuationTask = {
+  id: string
+  via: string
+  phase: 'pause' | 'typing'
+  ms: number
+}
+export type Run = {
+  steps: { id: string; via: string }[]
+  hint: number
+  wrong?: string
+  pending?: ContinuationTask
+  // These optional leads are fixed at the Chapter 1 handoff.
+  leads?: { photo: boolean; imprint: boolean }
+  sources?: { id: string; at: number }[]
+  picks?: Record<string, string>
+  // Schema 5 already accepted these turns under the old evidence rules.
+  legacySteps?: number
+}
+export type Turn =
+  | { type: 'turn'; at: number; id: string }
+  | { type: 'pinSource'; id: string }
+  | { type: 'selectEvent'; at: number; group: string; id: string }
+  | { type: 'nightDue'; event: ContinuationTask }
+  | { type: 'nightSuspend'; event: ContinuationTask; ms: number }
 export type Place = 'unknown' | 'mira' | 'notes' | 'mail'
 export type Answer = { id: string; label: Pair; sent?: boolean; next: string; error?: Pair }
 export type Scene = {
@@ -25,6 +47,8 @@ export type Scene = {
   title?: Pair
   advance?: number
   outgoing?: Pair
+  beats?: Pair[]
+  hesitation?: number
   ending?: Ending
   checkpoint?: string
 }

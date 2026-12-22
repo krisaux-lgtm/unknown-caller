@@ -1,5 +1,4 @@
 import { a, say, miss, scene, join, fragment, type Context, type Script, type Pair } from './model'
-import { cover } from './records'
 export function access({ old: o, did: d, tough }: Context): Script {
   const device: Pair = o('cut')
     ? [
@@ -18,7 +17,7 @@ export function access({ old: o, did: d, tough }: Context): Script {
   return {
     handoff: scene(
       'unknown',
-      join(device, ['Do you want me to put that through?', 'Soll ich das durchstellen?']),
+      device,
       [
         say('exact', 'What were her exact words?', 'Was hat sie genau gesagt?', 'lower'),
         say('shield', 'Keep the child off this line.', 'Lass das Kind aus der Leitung.', 'lower'),
@@ -29,6 +28,7 @@ export function access({ old: o, did: d, tough }: Context): Script {
           'lower',
         ),
       ],
+      { beats: [['Do you want me to put that through?', 'Soll ich das durchstellen?']] },
     ),
     lower: scene(
       'unknown',
@@ -39,8 +39,8 @@ export function access({ old: o, did: d, tough }: Context): Script {
           ]
         : d('shield')
           ? [
-              'Just the adult channel. She wants the phone down by the chair.',
-              'Nur der Erwachsenenkanal. Ich soll den Hörer neben den Stuhl halten.',
+              'I’ve left the little one off the line. The woman wants the phone down by the chair.',
+              'Das Kind lasse ich aus der Leitung. Die Frau will, dass ich den Hörer neben den Stuhl halte.',
             ]
           : [
               '“Could you hold the phone a little lower?” I nearly wrote “louder”.',
@@ -109,8 +109,8 @@ export function access({ old: o, did: d, tough }: Context): Script {
                 'Ein Satz passt noch hin. Ich denke die ganze Zeit, vielleicht ist es ihrer.',
               ],
         [
-          'You get a copy. But look at the little arrow where the answer goes. Would you still write if I could read it?',
-          'Du kriegst eine Kopie. Aber schau auf den kleinen Pfeil für die Antwort. Würdest du noch schreiben, wenn ich mitlesen könnte?',
+          'There’s a copy for you. Before you write anything, check where the reply goes. I can’t promise it’ll stay between us.',
+          'Eine Kopie ist für dich. Schau nach, wohin die Antwort geht, bevor du was schreibst. Ich kann dir nicht versprechen, dass sie unter uns bleibt.',
         ],
       ),
       [
@@ -143,39 +143,35 @@ export function access({ old: o, did: d, tough }: Context): Script {
     ),
     route: scene(
       'mail',
-      join(
-        [
-          'POINT CABIN · correction request\nGuest copy recipient    Alex\nRequested return    Kitchen · DESK / 17\nCopy requested    one guest sentence',
-          'HÜTTE AUF DER LANDZUNGE · Korrekturanfrage\nGästekopie an    Alex\nGewünschter Rückweg    Küche · DESK / 17\nErbetene Kopie    ein Satz des Gastes',
-        ],
-        cover,
-        ['Who receives a reply?', 'Wer bekommt die Antwort?'],
-      ),
+      [
+        'POINT CABIN · correction request\nCopy to: Alex\nOrigin: Kitchen\nReturn address: use the code on the wake-up receipt\nRequested: one guest sentence',
+        'HÜTTE AUF DER LANDZUNGE · Korrekturanfrage\nKopie an: Alex\nHerkunft: Küche\nAntwortadresse: Rücklaufcode auf dem Weckrufbeleg\nAngefordert: ein Satz des Gastes',
+      ],
       [
         miss(
           'cabin',
           'Point Cabin',
           'Hütte',
-          'Kitchen identifies the source extension.',
-          'Küche bezeichnet die Herkunft.',
+          'Would the origin field still say Kitchen if the receipt were forwarded?',
+          'Würde bei einer Weiterleitung im Herkunftsfeld weiterhin Küche stehen?',
         ),
         a('desk17', 'Night desk', 'Nachtdienst', 'consent'),
         miss(
           'alex',
           'Alex',
           'Alex',
-          'Alex gets the receipt. Follow the return address.',
-          'Alex bekommt die Quittung. Folge dem Rückweg.',
+          'Check whether the copy and return fields do the same job.',
+          'Prüf, ob Kopie und Rücklauf dasselbe Feld sind.',
         ),
       ],
       {
         title: ['Booking correction', 'Buchung berichtigen'],
         hints: [
-          ['Compare the addresses.', 'Vergleiche die Adressen.'],
-          ['Check return against the cover.', 'Prüfe den Rückweg auf dem Deckblatt.'],
+          ['Open the wake-up receipt and the routing cover.', 'Öffne Weckrufbeleg und Deckblatt.'],
+          ['Use the receipt’s return code, then look it up on the cover.', 'Such den Rücklaufcode des Belegs auf dem Deckblatt.'],
           [
-            'DESK / 17 routes replies to the night desk.',
-            'DESK / 17 leitet Antworten an den Nachtdienst.',
+            'D / 17 routes replies to the night desk.',
+            'D / 17 leitet Antworten an den Nachtdienst.',
           ],
         ],
       },
@@ -183,8 +179,8 @@ export function access({ old: o, did: d, tough }: Context): Script {
     consent: scene(
       'mail',
       [
-        'DESK / 17 · Only the selected field will be copied. Declining creates a blank audit receipt.',
-        'DESK / 17 · Nur das gewählte Feld wird kopiert. Bei Ablehnung bleibt der Prüfbeleg leer.',
+        'D / 17 · Only the selected field will be copied. Declining creates a blank audit receipt.',
+        'D / 17 · Nur das gewählte Feld wird kopiert. Bei Ablehnung bleibt der Prüfbeleg leer.',
       ],
       [
         a('words', 'Sentence · Keep the light on.', 'Satz · Lass das Licht an.', 'ticket'),
@@ -250,7 +246,7 @@ export function access({ old: o, did: d, tough }: Context): Script {
         'Ich weiß nichts davon. Meine Korrekturen schreibe ich auf Papier. Willst du sie sehen?',
       ],
       [say('paperwork', 'Show me.', 'Zeig her.', 'key')],
-      { checkpoint: 'chapter2.end' },
+      { checkpoint: 'chapter2.end', hesitation: 1150 },
     ),
   }
 }
