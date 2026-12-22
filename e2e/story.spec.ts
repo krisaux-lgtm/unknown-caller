@@ -463,6 +463,7 @@ for (const [route, title, plan] of routes)
     const active = page.locator('[data-active=true]')
     const sequence = plan.split(' ')
     for (let i = 0; i < 120; i++) {
+      await active.locator('[data-follow], [data-live]').first().waitFor()
       const follow = active.locator('[data-follow]')
       if (await follow.count()) {
         await follow.press('Enter')
